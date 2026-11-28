@@ -13,3 +13,6 @@
 - Satisfy the spec's larger-model draft-generation step with consent, then validate every added fact against its source; deterministic templates alone are repetitive and not the specified final approach.
 - Confirm the tool-call JSON schema with app integration, tokenize examples with the selected model and enforce the 1,024/120 token limits before training.
 - Confirm no training safety note presents live weather, road status, hours, prices or current permit rules as static offline facts; a cleaner pass does not prove semantic safety.
+- Run the Colab notebook with real reviewed inputs on an available free GPU, confirm package compatibility and Q4_0 export, and independently verify the exported model's size, quantization and licence. No training or export has been run.
+- Review a real 150-question held-out set for source truth and semantic independence, then capture and human-score actual model responses. No evaluation results exist yet.
+- Validate the local llama-cpp-python evaluation adapter and its chat template against the selected GGUF and the Android llama.cpp runtime; the desktop adapter is not an on-phone performance test.
