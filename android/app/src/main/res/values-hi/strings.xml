@@ -80,4 +80,14 @@
     <string name="privacy_title">आपकी गोपनीयता</string>
     <string name="privacy_description">सवाल इसी डिवाइस पर रहते हैं। फ़ीडबैक में केवल गिनती रहती है, सवाल का पाठ नहीं।</string>
     <string name="credits_title">श्रेय</string>
+    <string name="map_offline_unavailable">ऑफ़लाइन नक्शा पैक अभी उपलब्ध नहीं हैं। रास्ता खोजने के लिए इस पूर्वावलोकन का उपयोग न करें।</string>
+    <string name="online_map_title">ऑनलाइन नक्शा देखें</string>
+    <string name="online_map_privacy">खोलने पर OpenFreeMap और उसके संसाधन प्रदाताओं को आपका IP पता और आपके देखे हुए नक्शे के क्षेत्र मिलेंगे। नक्शा आपके GPS का उपयोग नहीं करता। डेटा शुल्क लग सकता है।</string>
+    <string name="open_online_map">ऑनलाइन नक्शा खोलें</string>
+    <string name="map_attribution">OpenFreeMap · © OpenMapTiles · डेटा © OpenStreetMap contributors</string>
+    <string name="map_loading">ऑनलाइन नक्शा लोड हो रहा है…</string>
+    <string name="map_failed">ऑनलाइन नक्शा लोड नहीं हुआ। कनेक्शन जाँचें या फिर कोशिश करें। ऑफ़लाइन नक्शे इंस्टॉल नहीं हैं।</string>
+    <string name="map_retry">फिर कोशिश करें</string>
+    <string name="map_online_label">ऑनलाइन नक्शा · खींचकर चलाएँ, पिंच करके ज़ूम करें</string>
+    <string name="close_online_map">ऑनलाइन नक्शा बंद करें</string>
 </resources>

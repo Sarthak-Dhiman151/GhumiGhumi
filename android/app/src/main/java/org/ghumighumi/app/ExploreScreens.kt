@@ -24,16 +24,6 @@ internal fun NearbyScreen() {
 }
 
 @Composable
-internal fun MapScreen() {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionTitle(stringResource(R.string.nav_map), stringResource(R.string.map_subtitle))
-        GuideArtwork()
-        InfoCard(Icons.Default.Map, stringResource(R.string.no_map_title), stringResource(R.string.map_unavailable))
-        Text(stringResource(R.string.illustration_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
 internal fun SafetyScreen() {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

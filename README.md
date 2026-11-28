@@ -96,7 +96,7 @@ The starting screen downloads directly within the app. It does not open a browse
    The URL must be HTTPS on `huggingface.co`, use a 40-character lowercase commit hash rather than `main`, have a `.gguf` path and contain no token or query. Size must be 1–800,000,000 bytes. Download redirects are followed internally only to trusted Hugging Face HTTPS domains; the UI never redirects users to a website. `local.properties` is ignored by Git. The model URL, checksum and size are compiled into the APK and are **public**, so never put credentials in them.
 3. Run the Android build commands below. With correct metadata and a network connection, tap **Download model** on the first screen; the app requests notification permission on Android 13+, displays progress and checks the file before showing it as installed. The download may continue even if notifications are denied; its notification may not be visible in the notification drawer. Without metadata, it displays an explicit not-configured message. Without network or space, it reports a failure and allows retry. These are intended behaviors, not device-tested results.
 
-The downloaded file is not yet connected to chat. Region pack installation, real retrieval, model streaming, location, map and live weather are still unimplemented. See `docs/ARCHITECTURE.md` for current boundaries and remaining work.
+The downloaded file is not yet connected to chat. An opt-in online OpenFreeMap preview is available; offline maps, region pack installation, real retrieval, model streaming, location and live weather are still unimplemented. See `docs/ARCHITECTURE.md` for current boundaries and remaining work.
 
 ## Build the app and test the Phase 1 benchmark
 

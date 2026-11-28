@@ -80,4 +80,14 @@
     <string name="privacy_title">Aapki privacy</string>
     <string name="privacy_description">Sawaal isi device par rehte hain. Feedback mein sirf count hota hai, sawaal ka text nahi.</string>
     <string name="credits_title">Attribution</string>
+    <string name="map_offline_unavailable">Offline map packs abhi available nahi hain. Raasta dhoondhne ke liye is preview ka use na karein.</string>
+    <string name="online_map_title">Online map dekhein</string>
+    <string name="online_map_privacy">Map kholne par OpenFreeMap aur uske resource providers ko aapka IP address aur dekhe gaye map areas milenge. Map aapka GPS use nahi karta. Data charges lag sakte hain.</string>
+    <string name="open_online_map">Online map kholen</string>
+    <string name="map_attribution">OpenFreeMap · © OpenMapTiles · Data © OpenStreetMap contributors</string>
+    <string name="map_loading">Online map load ho raha hai…</string>
+    <string name="map_failed">Online map load nahi hua. Connection check karein ya phir try karein. Offline maps install nahi hain.</string>
+    <string name="map_retry">Map dobara kholen</string>
+    <string name="map_online_label">Online map · Drag se move, pinch se zoom</string>
+    <string name="close_online_map">Online map band karein</string>
 </resources>

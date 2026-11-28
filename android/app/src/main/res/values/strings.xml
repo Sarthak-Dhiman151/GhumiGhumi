@@ -80,4 +80,14 @@
     <string name="privacy_title">Your privacy</string>
     <string name="privacy_description">Questions stay on this device. Feedback stores a count only, without question text.</string>
     <string name="credits_title">Attribution</string>
+    <string name="map_offline_unavailable">Offline map packs are not available yet. Do not use this preview for navigation.</string>
+    <string name="online_map_title">Explore an online map</string>
+    <string name="online_map_privacy">If you choose to open it, OpenFreeMap and its resource providers receive your IP address and the map areas you browse. The map does not use your GPS. Data charges may apply.</string>
+    <string name="open_online_map">Open online map</string>
+    <string name="map_attribution">OpenFreeMap · © OpenMapTiles · Data © OpenStreetMap contributors</string>
+    <string name="map_loading">Loading online map…</string>
+    <string name="map_failed">The online map could not load. Check your connection or try again. Offline maps are not installed.</string>
+    <string name="map_retry">Retry map</string>
+    <string name="map_online_label">Online map · Drag to move, pinch to zoom</string>
+    <string name="close_online_map">Close online map</string>
 </resources>

@@ -10,13 +10,16 @@ MainActivity / Compose
  │                            │              └─ private files/models/<sha256>.gguf
  │                            └─ resumable HTTP(S), progress and foreground notification
  ├─ ChatScreen ──> ChatRouter ──> fixed emergency / check-online / no-data response
- ├─ Nearby / Map / Safety / Settings ──> unavailable states, dialer, language/theme settings
+ ├─ Map ──> opt-in MapLibre Native + OpenFreeMap online preview
+ ├─ Nearby / Safety / Settings ──> unavailable states, dialer, language/theme settings
  └─ Debug only: BenchmarkScreen ──> BenchmarkService ──> llama.cpp JNI benchmark
 ```
 
 `ModelConfig` reads public build metadata from `local.properties`. The starting screen offers a single in-app download button, showing the expected size and network notice. The worker accepts an immutable Hugging Face HTTPS URL, limits redirects to Hugging Face domains, attempts byte-range resume, and verifies size, GGUF magic and a developer-supplied SHA-256 before moving the file into private app storage. WorkManager schedules the work across app recreation and uses a foreground notification. The checksum establishes consistency with the developer's metadata, not model safety or correctness. Exact HTTP/CDN and Android background behavior still require device testing.
 
 The current chat router **does not call the model**. It prioritizes some multilingual emergency keywords, returns a fixed offline emergency message for those, refuses live-fact questions, and says it does not know for everything else. Keyword detection is incomplete and is not a substitute for the full safety and emergency requirements. The Material 3 UI uses localized English, Hindi and Hinglish resources, persists language/theme choices, offers an emergency dialer shortcut and stores only an anonymous feedback count. It identifies this as an unfinished build and does not show invented places, helplines, live status or safety notes. The model file has no chat integration yet. This conservative fallback is not a passed FR-1–FR-11 implementation.
+
+The map screen only creates MapLibre after the user chooses to load the online OpenFreeMap preview. Its camera starts at a world overview, with no GPS sent by the app; the provider and its resources can see the viewed areas and IP address. Visible attribution and a close control are provided. Offline tiles, map downloads, location dot and saved places remain unimplemented and must not be inferred from the online map.
 
 The existing native bridge is a developer benchmark only: its prompt is hard-coded and it copies a user-selected model temporarily. It does not provide session reuse, general prompts, token cancellation, or travel answers. It remains accessible only through a debug-build settings action. It performs inference in a foreground service on an IO dispatcher.
 
@@ -27,7 +30,7 @@ The existing native bridge is a developer benchmark only: its prompt is hard-cod
 - **Retrieval:** local SQLite FTS5 plus last-fix distance filter, at most five rows and a tested relevance threshold; empty results must prevent unsupported answers. Android FTS5 support and the pack schema require real-device testing.
 - **Router:** one decision point for emergency bypass, connectivity, freshness, local and live/cache paths, source labels, caution and no-guess rules. Emergency cards need verified state helplines and coordinates; fixed current fallback is incomplete.
 - **Inference:** service-owned llama.cpp model session, background execution, prompt/context token accounting, streaming and cancellation. Validate model output and enforce 1,024/120-token limits; don't trust the model alone for safety. Currently JNI only supports the benchmark.
-- **Location/maps/live:** privacy-preserving last GPS fix, MapLibre offline tiles and location dot; timestamped weather cache; explicit opt-in before any cloud fallback transmits text. No current implementation.
+- **Location/maps/live:** add a privacy-preserving last GPS fix, MapLibre offline tiles and location dot; timestamped weather cache; explicit opt-in before any cloud fallback transmits text. Only the opt-in online map preview currently exists.
 
 Internet must never be required for installed offline capabilities. Do not send questions or GPS to model downloads or weather; cloud fallback requires informed opt-in. All verified safety notes must be current and attributed, and the model/OSM/Wikimedia licences must be audited before release.
 

@@ -16,3 +16,10 @@ This is an initial inventory, not a completed release audit. The listed travel d
 | Hand-written safety notes | Project-owned, subject to review | None created yet; record authorship and review dates. |
 
 The benchmark includes no OSM or Wikimedia data. Dependency licences, model suitability, third-party model-file provenance, attribution display and all distribution obligations still require a release audit.
+
+## Online map preview
+
+- [MapLibre Native 11.11.0](https://github.com/maplibre/maplibre-native) is BSD-2-Clause. Its copyright and licence notice is bundled in `android/app/src/main/assets/licenses/maplibre-native-LICENSE.txt`. Review transitive dependencies and all notices before distributing.
+- [OpenFreeMap](https://openfreemap.org/quick_start/) serves an OSM-derived vector map; the preview visibly credits OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. OpenStreetMap data is ODbL; check complete attribution and share-alike obligations for all distributed data and styles.
+- [OpenFreeMap terms](https://openfreemap.org/tos/) as of 2026-11-28 allow mobile offline downloads only with at most 3,000 tiles and 50 MB per user-started download, at most four parallel requests, and a unique app User-Agent. No offline download is implemented. Check current terms before adding downloads or shipping; public service is provided without an availability guarantee.
+- The [provider privacy policy](https://openfreemap.org/privacy/) explains logging, error logs, and possible Cloudflare processing. Online map requests reveal the viewed map area and IP address to the service; the app asks before making them and does not supply a GPS position.

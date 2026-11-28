@@ -28,6 +28,16 @@ class AndroidArchitectureTest(unittest.TestCase):
         router = (JAVA / 'ChatRouter.kt').read_text()
         self.assertLess(router.index('emergency.any(text::contains)'), router.index('live.any(text::contains)'))
 
+    def test_online_map_is_explicitly_opt_in_and_has_lifecycle_cleanup(self) -> None:
+        source = (JAVA / 'MapScreen.kt').read_text()
+        self.assertIn('var online by remember { mutableStateOf(false) }', source)
+        self.assertIn('https://tiles.openfreemap.org/styles/liberty', source)
+        self.assertIn('if (!online)', source)
+        self.assertIn('onClick = { online = false }', source)
+        self.assertIn('mapView.onDestroy()', source)
+        self.assertNotIn('lastLocation', source)
+        self.assertNotIn('requestLocationUpdates', source)
+
     def test_manifest_declares_download_foreground_service(self) -> None:
         root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
         attr = '{http://schemas.android.com/apk/res/android}'
