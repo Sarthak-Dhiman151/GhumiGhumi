@@ -26,6 +26,16 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
       - name: Run host tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Check model metadata build gate with synthetic values
+        working-directory: android
+        run: |
+          if GHUMI_MODEL_URL='https://invalid.example/model.gguf' GHUMI_MODEL_SHA256='' GHUMI_MODEL_SIZE_BYTES='' ./gradlew --no-daemon help --quiet >/dev/null 2>&1; then
+            echo '::error::Invalid model metadata was accepted'
+            exit 1
+          fi
+          GHUMI_MODEL_URL="https://huggingface.co/fixture/model/resolve/$(printf 'a%.0s' {1..40})/model.gguf" \
+          GHUMI_MODEL_SHA256="$(printf 'b%.0s' {1..64})" GHUMI_MODEL_SIZE_BYTES=100 \
+            ./gradlew --no-daemon help --quiet
       - name: Run Kotlin tests and build debug alpha
         working-directory: android
         env:
