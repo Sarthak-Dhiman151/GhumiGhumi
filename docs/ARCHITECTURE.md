@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-This is an early, single-activity Kotlin/Compose application, **not a finished guide**. The model is trained elsewhere. No model URL is configured, no real data pack is installed, and no Android build, download or inference has been tested here.
+This is an early, single-activity Kotlin/Compose application, **not a finished guide**. The model is trained elsewhere. No model URL is configured, no real data pack is installed, and no model download or inference has been tested on a phone. The debug APK and Kotlin unit tests built on GitHub Actions at commit `468cfbb`.
 
 ```text
 MainActivity / Compose
@@ -33,4 +33,4 @@ Internet must never be required for installed offline capabilities. Do not send 
 
 ## Verification and release
 
-`tests/` exercises synthetic data and Python structural checks. Kotlin unit tests cover router/config logic but have not been run in the present environment. Android build, WorkManager and CDN behavior, airplane-mode flows, real-phone inference/performance, independent held-out evaluation and the 10-person field trial are all outstanding. See `TO_VERIFY.md`, `RUNTIME_DECISION.md`, and the original requirement PDFs. Passing an individual test does not satisfy the release gate.
+`tests/` exercises synthetic data and Python structural checks. Kotlin unit tests covering router, chat state and config passed in GitHub Actions for commit `468cfbb`; the local sandbox cannot build Android. WorkManager and CDN behavior, airplane-mode flows, real-phone inference/performance, independent held-out evaluation and the 10-person field trial are all outstanding. See `TO_VERIFY.md`, `RUNTIME_DECISION.md`, and the original requirement PDFs. Passing an individual test does not satisfy the release gate.
