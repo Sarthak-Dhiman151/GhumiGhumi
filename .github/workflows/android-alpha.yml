@@ -15,19 +15,26 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK components
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
       - name: Run host tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Run Kotlin tests and build debug alpha
         working-directory: android
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        run: |
+          if ! ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebug > /tmp/alpha-build.log 2>&1; then
+            cat /tmp/alpha-build.log
+            python3 -c 'import pathlib; s=pathlib.Path("/tmp/alpha-build.log").read_text(errors="replace"); lines=[x for x in s.splitlines() if x.startswith(("e: ", "* ")) or " error:" in x or "failed" in x.lower() or "Could not" in x]; print("::error::" + "%0A".join(lines[-40:])[:12000])'
+            exit 1
+          fi
+          cat /tmp/alpha-build.log
       - name: Record APK checksum
         working-directory: android/app/build/outputs/apk/debug
         run: sha256sum app-debug.apk > app-debug.apk.sha256
