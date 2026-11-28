@@ -90,4 +90,13 @@
     <string name="map_retry">फिर कोशिश करें</string>
     <string name="map_online_label">ऑनलाइन नक्शा · खींचकर चलाएँ, पिंच करके ज़ूम करें</string>
     <string name="close_online_map">ऑनलाइन नक्शा बंद करें</string>
+    <string name="map_pin_hint">नक्शे पर कोई बिंदु चुनें। सहेजे हुए पिन आपके हैं, सत्यापित स्थान नहीं।</string>
+    <string name="map_pin_coordinates">निर्देशांक: %1$.5f, %2$.5f</string>
+    <string name="map_pin_name">पिन का नाम</string>
+    <string name="map_save_pin">पिन इस डिवाइस पर सहेजें</string>
+    <string name="map_saved_title">आपके सहेजे हुए पिन</string>
+    <string name="map_saved_notice">पिन डिवाइस पर सहेजे जाते हैं और यहाँ ऑफ़लाइन दिखते हैं। वे सत्यापित नहीं हैं और नेविगेशन का विकल्प नहीं हैं।</string>
+    <string name="map_saved_error">सहेजे हुए पिन पढ़े या लिखे नहीं जा सके। मौजूदा डेटा जानबूझकर नहीं हटाया गया।</string>
+    <string name="map_no_saved">अभी कोई पिन नहीं है। पिन जोड़ने के लिए ऑनलाइन नक्शा खोलें।</string>
+    <string name="map_delete_pin">पिन हटाएँ</string>
 </resources>

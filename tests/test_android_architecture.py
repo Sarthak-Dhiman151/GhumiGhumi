@@ -33,10 +33,17 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('var online by remember { mutableStateOf(false) }', source)
         self.assertIn('https://tiles.openfreemap.org/styles/liberty', source)
         self.assertIn('if (!online)', source)
-        self.assertIn('onClick = { online = false }', source)
+        self.assertIn('onClick = { online = false;', source)
         self.assertIn('mapView.onDestroy()', source)
         self.assertNotIn('lastLocation', source)
         self.assertNotIn('requestLocationUpdates', source)
+
+    def test_saved_pins_remain_local_and_are_user_added(self) -> None:
+        store = (JAVA / 'SavedPins.kt').read_text()
+        self.assertIn('getSharedPreferences("saved_map_pins"', store)
+        self.assertIn('latitude.isFinite()', store)
+        self.assertIn('MAX_PINS = 100', store)
+        self.assertNotIn('HttpURLConnection', store)
 
     def test_manifest_declares_download_foreground_service(self) -> None:
         root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()

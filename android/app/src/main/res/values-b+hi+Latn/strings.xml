@@ -90,4 +90,13 @@
     <string name="map_retry">Map dobara kholen</string>
     <string name="map_online_label">Online map · Drag se move, pinch se zoom</string>
     <string name="close_online_map">Online map band karein</string>
+    <string name="map_pin_hint">Map par point choose karein. Saved pins aapke hain, verified places nahi.</string>
+    <string name="map_pin_coordinates">Coordinates: %1$.5f, %2$.5f</string>
+    <string name="map_pin_name">Pin ka naam</string>
+    <string name="map_save_pin">Pin is device par save karein</string>
+    <string name="map_saved_title">Aapke saved pins</string>
+    <string name="map_saved_notice">Pins device par save hote hain aur yahan offline dikhte hain. Ye verified nahi hain aur navigation ka substitute nahi.</string>
+    <string name="map_saved_error">Saved pins read ya write nahi ho sake. Maujooda data jaanbujhkar nahi hataya gaya.</string>
+    <string name="map_no_saved">Abhi koi saved pin nahi. Pin jodne ke liye online map kholen.</string>
+    <string name="map_delete_pin">Pin delete karein</string>
 </resources>

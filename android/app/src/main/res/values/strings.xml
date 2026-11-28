@@ -90,4 +90,13 @@
     <string name="map_retry">Retry map</string>
     <string name="map_online_label">Online map · Drag to move, pinch to zoom</string>
     <string name="close_online_map">Close online map</string>
+    <string name="map_pin_hint">Tap the map to select a point. Saved pins are yours, not verified places.</string>
+    <string name="map_pin_coordinates">Coordinates: %1$.5f, %2$.5f</string>
+    <string name="map_pin_name">Name this pin</string>
+    <string name="map_save_pin">Save pin on this device</string>
+    <string name="map_saved_title">Your saved pins</string>
+    <string name="map_saved_notice">Saved locally and visible here offline. Pins are not verified or a substitute for navigation.</string>
+    <string name="map_saved_error">Saved pins could not be read or written. Existing data was not intentionally cleared.</string>
+    <string name="map_no_saved">No saved pins yet. Open the online map to add one.</string>
+    <string name="map_delete_pin">Delete pin</string>
 </resources>
