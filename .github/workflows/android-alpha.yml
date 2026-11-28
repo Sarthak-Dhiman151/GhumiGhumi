@@ -46,3 +46,25 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
+
+  publish-alpha:
+    # A deliberately requested one-time alpha publication, never a general push-to-release rule.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/fe06240b-ghumighumi' && contains(github.event.head_commit.message, '[publish-alpha-0.3.0-alpha.1]')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghumighumi-alpha-debug
+          path: alpha
+      - name: Publish debug-only alpha prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.3.0-alpha.1 alpha/app-debug.apk alpha/app-debug.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'GhumiGhumi 0.3.0-alpha.1 — interface preview' \
+            --notes-file docs/ALPHA_RELEASE_NOTES.md
