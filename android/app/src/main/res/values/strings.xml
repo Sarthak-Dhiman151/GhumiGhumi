@@ -99,4 +99,6 @@
     <string name="map_saved_error">Saved pins could not be read or written. Existing data was not intentionally cleared.</string>
     <string name="map_no_saved">No saved pins yet. Open the online map to add one.</string>
     <string name="map_delete_pin">Delete pin</string>
+    <string name="inference_channel">On-device inference</string>
+    <string name="inference_notification">Processing on this device</string>
 </resources>

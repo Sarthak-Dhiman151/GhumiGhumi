@@ -45,6 +45,20 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('MAX_PINS = 100', store)
         self.assertNotIn('HttpURLConnection', store)
 
+    def test_experimental_inference_is_unexported_and_safety_gate_closed(self) -> None:
+        policy = (JAVA / 'InferencePolicy.kt').read_text()
+        service = (JAVA / 'InferenceService.kt').read_text()
+        self.assertIn('const val TRAVEL_GENERATION_ENABLED = false', policy)
+        self.assertIn('NoEvidence', policy)
+        self.assertIn('on-device inference', (ROOT / 'android/app/src/main/AndroidManifest.xml').read_text())
+        self.assertIn('Raw output is deliberately discarded', service)
+        self.assertNotIn('HttpURLConnection', service)
+        root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
+        attr = '{http://schemas.android.com/apk/res/android}'
+        service_element = next(s for s in root.find('application').findall('service')
+                               if s.attrib.get(attr + 'name') == '.InferenceService')
+        self.assertEqual(service_element.attrib[attr + 'exported'], 'false')
+
     def test_manifest_declares_download_foreground_service(self) -> None:
         root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
         attr = '{http://schemas.android.com/apk/res/android}'

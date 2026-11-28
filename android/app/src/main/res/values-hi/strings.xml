@@ -99,4 +99,6 @@
     <string name="map_saved_error">सहेजे हुए पिन पढ़े या लिखे नहीं जा सके। मौजूदा डेटा जानबूझकर नहीं हटाया गया।</string>
     <string name="map_no_saved">अभी कोई पिन नहीं है। पिन जोड़ने के लिए ऑनलाइन नक्शा खोलें।</string>
     <string name="map_delete_pin">पिन हटाएँ</string>
+    <string name="inference_channel">डिवाइस पर इन्फ़रेंस</string>
+    <string name="inference_notification">इस डिवाइस पर प्रक्रिया जारी है</string>
 </resources>

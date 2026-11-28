@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.net.URI
 
 // Single-activity app with an optional developer benchmark.
 plugins {
@@ -12,9 +13,23 @@ val localConfig = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 fun quoted(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-val modelUrl = localConfig.getProperty("model.url", "")
-val modelSha256 = localConfig.getProperty("model.sha256", "")
-val modelSize = localConfig.getProperty("model.sizeBytes", "0").toLongOrNull() ?: 0L
+// Public model metadata may be supplied locally or via CI environment variables.
+fun modelValue(key: String, environment: String): String =
+    localConfig.getProperty(key) ?: providers.environmentVariable(environment).orNull.orEmpty()
+val modelUrl = modelValue("model.url", "GHUMI_MODEL_URL")
+val modelSha256 = modelValue("model.sha256", "GHUMI_MODEL_SHA256")
+val modelSizeText = modelValue("model.sizeBytes", "GHUMI_MODEL_SIZE_BYTES")
+val modelSize = modelSizeText.toLongOrNull() ?: 0L
+if (modelUrl.isNotEmpty() || modelSha256.isNotEmpty() || modelSizeText.isNotEmpty()) {
+    val validUrl = try {
+        URI(modelUrl).let { uri -> uri.scheme == "https" && uri.host == "huggingface.co" &&
+            uri.port in listOf(-1, 443) && uri.userInfo == null && uri.query == null && uri.fragment == null &&
+            uri.path.matches(Regex("^/[^/]+/[^/]+/resolve/[0-9a-f]{40}/.+\\.gguf$")) }
+    } catch (_: Exception) { false }
+    require(validUrl && modelSha256.matches(Regex("[0-9a-f]{64}")) && modelSize in 1..800_000_000L) {
+        "Incomplete or invalid public model metadata; see docs/LLM_DEPLOYMENT.md"
+    }
+}
 
 android {
     namespace = "org.ghumighumi.app"

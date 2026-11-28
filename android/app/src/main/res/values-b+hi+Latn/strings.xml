@@ -99,4 +99,6 @@
     <string name="map_saved_error">Saved pins read ya write nahi ho sake. Maujooda data jaanbujhkar nahi hataya gaya.</string>
     <string name="map_no_saved">Abhi koi saved pin nahi. Pin jodne ke liye online map kholen.</string>
     <string name="map_delete_pin">Pin delete karein</string>
+    <string name="inference_channel">On-device inference</string>
+    <string name="inference_notification">Is device par processing chal rahi hai</string>
 </resources>

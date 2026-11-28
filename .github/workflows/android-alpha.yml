@@ -28,6 +28,10 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Run Kotlin tests and build debug alpha
         working-directory: android
+        env:
+          GHUMI_MODEL_URL: ${{ vars.GHUMI_MODEL_URL }}
+          GHUMI_MODEL_SHA256: ${{ vars.GHUMI_MODEL_SHA256 }}
+          GHUMI_MODEL_SIZE_BYTES: ${{ vars.GHUMI_MODEL_SIZE_BYTES }}
         run: |
           if ! ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebug > /tmp/alpha-build.log 2>&1; then
             cat /tmp/alpha-build.log

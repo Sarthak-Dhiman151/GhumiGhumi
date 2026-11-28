@@ -1,6 +1,7 @@
 // Run a fixed, non-travel prompt and report timings from llama.cpp via JNI.
 #include <jni.h>
 #include "llama.h"
+#include "backend_init.h"
 #include <chrono>
 #include <functional>
 #include <memory>
@@ -31,8 +32,7 @@ void set_batch(llama_batch_ext *batch, const std::vector<llama_token> &tokens, i
 }
 
 std::string benchmark(const std::string &path, const std::function<void(const std::string &)> &emit) {
-    static std::once_flag backend_once;
-    std::call_once(backend_once, llama_backend_init);
+    ghumi_initialize_backend();
     // This is intentionally not a travel question or advice.
     const std::string prompt = "<start_of_turn>user\nDescribe the sky in one sentence."
                                "<end_of_turn>\n<start_of_turn>model\n";
