@@ -1,6 +1,6 @@
-# Himalayan travel guide — Phase 0
+# Himalayan travel guide — runtime benchmark
 
-This project is planned as an offline-first Android travel guide for Kullu-Manali, Shimla and Rishikesh. Phase 0 is a repository skeleton only: **there is no Android app, model, region pack, build, APK or field-test result yet**. Work stops after each phase until the owner approves the next one.
+This project is planned as an offline-first Android travel guide for Kullu-Manali, Shimla and Rishikesh. The current Android app is a **developer-only runtime benchmark**, not a travel guide. There is no bundled model, region pack, release APK or field-test result yet. The required real-phone runtime gate has not been passed.
 
 ## The terms used here
 
@@ -14,7 +14,7 @@ This project is planned as an offline-first Android travel guide for Kullu-Manal
 
 ## Before running commands
 
-Open a terminal **in the root of this repository** (the folder containing this README). In Android Studio, open this folder only after it is available on your machine; Phase 0 does not have an Android project to import yet. If working in Arena, use the repository terminal provided with this session.
+Open a terminal **in the root of this repository** (the folder containing this README). In Android Studio, open the `android` folder as the project after it is available on your machine. If working in Arena, use the repository terminal provided with this session.
 
 On Linux or macOS, run:
 
@@ -38,7 +38,7 @@ Expect Python 3.10 or later and a Git version. If a command is missing or the Py
 2. **Git:** Install using <https://git-scm.com/install/> for Windows or macOS. On Ubuntu/Debian run `sudo apt update` then `sudo apt install git`. Other Linux distributions: use the distribution's Git package. Reopen the terminal and check `git --version`.
 3. **JDK 17:** Install the JDK (not only the JRE) for your OS from <https://adoptium.net/temurin/releases/?version=17>. On Windows select the installer's options to set `JAVA_HOME` and add Java to PATH if offered. On Ubuntu/Debian, alternatively run `sudo apt update` then `sudo apt install openjdk-17-jdk`. On macOS, after installing, run `export JAVA_HOME="$(/usr/libexec/java_home -v 17)"` and `export PATH="$JAVA_HOME/bin:$PATH"` in each new terminal. Reopen the terminal as needed, then run `java -version` and `javac -version`; both should report version 17. If they report a different version, select the installed JDK 17 in your OS's PATH and retry.
 4. **Android Studio and SDK:** Install Android Studio using the instructions at <https://developer.android.com/studio/install>. Start it and finish its setup wizard, allowing it to install the Android SDK. In Android Studio open **Settings > Languages & Frameworks > Android SDK** (on macOS, **Android Studio > Settings**); note the SDK Location shown there. Menus can differ by Studio version; use Settings search for “Android SDK” if necessary.
-5. **NDK:** In that Android SDK window, select the **SDK Tools** tab, tick **NDK (Side by side)**, click **Apply**, accept any licence prompts and wait for installation. The exact NDK version for the Android build will be selected and checked in Phase 1; this check only confirms an NDK installation is present.
+5. **NDK:** In that Android SDK window, select the **SDK Tools** tab, tick **NDK (Side by side)**, click **Apply**, accept any licence prompts and wait for installation. For this benchmark, tick **Show Package Details** and install NDK **27.0.12077973** and CMake **3.22.1**. The setup checker only confirms that some NDK installation is present.
 
 The install pages and SDK setup require internet access and sufficient free disk space. They are for preparing a developer computer; the eventual app's offline-first behaviour is a separate requirement.
 
@@ -60,7 +60,7 @@ py -3 -m unittest discover -s tests -p 'test_*.py' -v
 
 The checker prints one `OK` or `MISSING` line for Python, Git, JDK 17, Android Studio, Android SDK and NDK. Once all are installed and detected, expect `Result: all Phase 0 tool checks passed.` and exit code 0. A missing check returns exit code 1; follow the installation steps and run it again. It checks presence and reported Java versions, not whether an Android project can build.
 
-The unit tests should end with `Ran 4 tests` and `OK`; their runtime varies. If Studio or the SDK is installed in a nonstandard location, pass the paths printed by Studio (substitute your real paths and keep the quotes):
+The Python unit tests should end with `Ran 7 tests` and `OK`; their runtime varies. If Studio or the SDK is installed in a nonstandard location, pass the paths printed by Studio (substitute your real paths and keep the quotes):
 
 ```sh
 python3 tests/check_setup.py --studio-path "/path/to/android-studio" --sdk-path "/path/to/Android/Sdk"
@@ -73,13 +73,42 @@ On Windows use the same arguments with `py -3 tests/check_setup.py` and Windows 
 - `docs/`: original MVP Spec, PRD and SRS PDFs, plus the decision log and initially empty tracking files.
 - `data/raw/`, `data/scripts/`, `data/safety_notes/`, `data/packs/`: future source data, import/build scripts, reviewed safety notes and SQLite packs.
 - `training/`, `training/eval/`: future training and evaluation code and records.
-- `android/`: future app, runtime, retrieval, routing, live-data, pack and map modules.
-- `tests/`: the Phase 0 setup checker and its unit tests; later phases add their tests here.
+- `android/`: the benchmark app and JNI runtime; retrieval, routing, live-data, pack and map modules are placeholders.
+- `tests/`: the setup checker and host-side structural tests. The benchmark also has Kotlin unit tests under `android/app/src/test/`.
 
 Empty folders contain `.gitkeep` markers so Git can track them. Downloaded raw data, generated packs, model files, build outputs, local configuration and common key files are ignored; check `git status` before any commit and never commit credentials. `local.properties` is local-only, not encrypted.
 
-The original PDFs in `docs/` are the requirements source of truth. `docs/DECISIONS.md` records the user's resolution of the unsafe illustrative training example; `TO_VERIFY.md`, `LICENCES.md` and `BACKLOG.md` start empty and must be populated as their relevant work is done. Base-model licensing and source attribution are not yet verified.
+The original PDFs in `docs/` are the requirements source of truth. `docs/DECISIONS.md` records the user's resolution of the unsafe illustrative training example; `TO_VERIFY.md` and `LICENCES.md` record outstanding verification and initial licence information; `BACKLOG.md` is currently empty. Base-model licence compatibility and travel-data attribution are not yet verified.
 
-## Phase status and next step
+## Build and test the Phase 1 benchmark
 
-Phase 0 acceptance requires the setup steps to pass **on the owner's machine**; it has not yet been checked there. There are no build or app-run commands yet. After the owner shares the checker and test output and approves Phase 1, the next gate is a real-phone model runtime test; do not claim performance results until measured.
+**Gradle** is Android's build system; the included Gradle wrapper downloads the pinned Gradle version automatically, so you do not need to install Gradle separately. **JNI** is the bridge between Kotlin and the native llama.cpp code. The first build needs internet to download build dependencies and a verified, pinned llama.cpp source archive; inference itself is offline.
+
+1. Complete the setup checks above. In Android Studio's SDK Manager, install **Android SDK Platform 35**, **Android SDK Build-Tools 35**, **Android SDK Platform-Tools**, **NDK 27.0.12077973**, and **CMake 3.22.1**. Use the SDK Tools tab and **Show Package Details** for exact NDK and CMake versions. Accept the displayed SDK licences.
+2. From the repository root, run on Linux or macOS:
+
+   ```sh
+   cd android
+   ./gradlew :app:testDebugUnitTest :app:assembleDebug
+   cd ..
+   ```
+
+   On Windows PowerShell:
+
+   ```powershell
+   cd android
+   .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+   cd ..
+   ```
+
+   If successful, expect `BUILD SUCCESSFUL` and `android/app/build/outputs/apk/debug/app-debug.apk`. This command downloads build tools and libraries on the first run and may take a long time. **It has not succeeded in our environment** because the Android/JDK tools and access to Google Maven are unavailable; the expected output is not a claim that an Android build has been tested.
+3. Get the candidate 4-bit file `gemma-3-1b-it-qat-Q4_0.gguf` from <https://huggingface.co/ggml-org/gemma-3-1b-it-qat-GGUF>. Read and comply with the repository and [Gemma terms](https://ai.google.dev/gemma/terms) before using it. Download the file to the phone using the phone browser or transfer it with a USB file transfer. Check that it is at most 800,000,000 bytes; do not commit it to Git. Model provenance, integrity and permission to distribute it remain to be verified before release.
+4. On a real arm64 phone with 6 GB RAM and Android 10 or later, enable Developer Options and USB debugging using <https://developer.android.com/studio/debug/dev-options>. In Android Studio choose **Open**, select the repository's `android` folder, wait for Gradle sync, connect the phone, select it in the device selector, and click **Run**. Confirm the USB debugging prompt on the phone if shown. Alternatively install the debug APK using the SDK Platform-Tools after configuring `adb` on your PATH.
+5. Open **Model runtime benchmark**, tap **Choose GGUF model and run**, and select the downloaded file. Allow enough free space for a second temporary copy (about 800 MB) plus the app and model. Expect generated text about the sky followed by first-token time, tokens per second, token count and sampled PSS. This output is **not travel advice**. Turn on airplane mode after installation and model transfer if checking that the benchmark itself is offline.
+6. Record the phone model, Android version, installed RAM, exact model file and size, response, first-token time, throughput and PSS in `docs/RUNTIME_DECISION.md`. Use an independent stopwatch or profiler to check when the first token actually appears on screen; the app's native timer excludes loading, copying and UI rendering. A sampled PSS maximum can miss brief peaks, so verify memory with a device profiler. Targets are under 3 seconds to first token, at least 8 tokens/s and less than 2.5 GB while generating. Do not mark the gate passed from unmeasured or simulated results.
+
+If the app shows a failure, check model format and size, free storage, the arm64 device and the Gradle/Android Studio output. A failure is not a model performance result. The benchmark deletes its temporary private model copy after a run; the original file you selected remains on the phone.
+
+## Phase status
+
+Phase 0 has not been checked on the owner's machine. Phase 1's JNI code has linked on a Linux x86-64 host, but the Android build, Kotlin tests, actual model inference and phone measurements remain unverified. See `docs/RUNTIME_DECISION.md` for the exact gate and limitations. A real 6 GB phone test is required before the runtime can be accepted; no model or dataset has been committed.

@@ -1,0 +1,14 @@
+<!-- Hinglish text for the non-travel model benchmark. -->
+<resources>
+    <string name="app_name">Model runtime test</string>
+    <string name="warning">Sirf developer test hai, travel guide nahin. Iska output travel ya safety decision ke liye use na karein. Test offline chalta hai.</string>
+    <string name="choose_model">GGUF model chunein aur test chalayein</string>
+    <string name="idle">800 MB tak ki compatible Gemma 3 1B Q4 GGUF file chunein. Temporary copy app ki private storage mein banegi.</string>
+    <string name="running">Model copy ho raha hai ya test chal raha hai. Kuch minute lag sakte hain.</string>
+    <string name="error">Test fail hua. Model, khaali storage aur device compatibility check karke phir try karein. README mein madad hai.</string>
+    <string name="answer_heading">Test ka output (travel advice nahin)</string>
+    <string name="first_token">Inference shuru hone ke baad pehla token: %1$.2f s</string>
+    <string name="speed">Pehle token ke baad speed: %1$.2f tokens/s (%2$d tokens)</string>
+    <string name="memory">Maximum sampled process PSS: %1$.1f MiB</string>
+    <string name="channel_name">Model test</string>
+</resources>

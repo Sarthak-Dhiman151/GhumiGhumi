@@ -1,0 +1,14 @@
+<!-- English text for the non-travel model benchmark. -->
+<resources>
+    <string name="app_name">Model runtime benchmark</string>
+    <string name="warning">Developer test only, not a travel guide. Do not use its output for travel or safety decisions. This test runs offline.</string>
+    <string name="choose_model">Choose GGUF model and run</string>
+    <string name="idle">Select a compatible Gemma 3 1B Q4 GGUF file, no larger than 800 MB. It is copied temporarily to private app storage.</string>
+    <string name="running">Copying the model or running the benchmark. This may take several minutes.</string>
+    <string name="error">The benchmark failed. Check the selected model, available storage and device compatibility, then try again. See the README for troubleshooting.</string>
+    <string name="answer_heading">Benchmark output (not travel advice)</string>
+    <string name="first_token">First token after inference starts: %1$.2f s</string>
+    <string name="speed">Generation speed after first token: %1$.2f tokens/s (%2$d tokens)</string>
+    <string name="memory">Maximum sampled process PSS: %1$.1f MiB</string>
+    <string name="channel_name">Model benchmark</string>
+</resources>

@@ -1,0 +1,14 @@
+<!-- Hindi text for the non-travel model benchmark. -->
+<resources>
+    <string name="app_name">मॉडल रनटाइम परीक्षण</string>
+    <string name="warning">केवल डेवलपर परीक्षण; यह यात्रा गाइड नहीं है। इसके उत्तर यात्रा या सुरक्षा निर्णय के लिए न लें। यह परीक्षण ऑफलाइन चलता है।</string>
+    <string name="choose_model">GGUF मॉडल चुनें और चलाएं</string>
+    <string name="idle">अधिकतम 800 MB की संगत Gemma 3 1B Q4 GGUF फ़ाइल चुनें। इसकी अस्थायी प्रति ऐप की निजी स्टोरेज में बनेगी।</string>
+    <string name="running">मॉडल की प्रतिलिपि या परीक्षण चल रहा है। इसमें कई मिनट लग सकते हैं।</string>
+    <string name="error">परीक्षण विफल हुआ। मॉडल, खाली स्टोरेज और डिवाइस की संगतता जाँचें और फिर कोशिश करें। अधिक जानकारी README में है।</string>
+    <string name="answer_heading">परीक्षण का उत्तर (यात्रा सलाह नहीं)</string>
+    <string name="first_token">इन्फ़रेंस शुरू होने के बाद पहला टोकन: %1$.2f सेकंड</string>
+    <string name="speed">पहले टोकन के बाद गति: %1$.2f टोकन/सेकंड (%2$d टोकन)</string>
+    <string name="memory">मापी गई अधिकतम प्रोसेस PSS: %1$.1f MiB</string>
+    <string name="channel_name">मॉडल परीक्षण</string>
+</resources>
