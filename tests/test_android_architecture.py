@@ -1,0 +1,42 @@
+"""Structural checks only; these do not execute Android, WorkManager or a download."""
+from pathlib import Path
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+JAVA = ROOT / 'android/app/src/main/java/org/ghumighumi/app'
+
+
+class AndroidArchitectureTest(unittest.TestCase):
+    def test_download_requires_immutable_metadata_and_checks_integrity(self) -> None:
+        config = (JAVA / 'ModelConfig.kt').read_text()
+        worker = (JAVA / 'ModelDownloadWorker.kt').read_text()
+        self.assertIn('uri.host == "huggingface.co"', config)
+        self.assertIn('[0-9a-f]{40}', config)
+        self.assertIn('[0-9a-f]{64}', config)
+        self.assertIn('800_000_000L', config)
+        self.assertIn('MessageDigest.getInstance("SHA-256")', worker)
+        self.assertIn('Content-Range', worker)
+        self.assertIn('partial.renameTo(final)', worker)
+        self.assertIn('setForeground(foregroundInfo())', worker)
+
+    def test_chat_fallback_does_not_call_a_model_or_network(self) -> None:
+        for name in ('ChatScreen.kt', 'ChatRouter.kt'):
+            text = (JAVA / name).read_text()
+            self.assertNotIn('NativeRunner', text)
+            self.assertNotIn('HttpURLConnection', text)
+        router = (JAVA / 'ChatRouter.kt').read_text()
+        self.assertLess(router.index('emergency.any(text::contains)'), router.index('live.any(text::contains)'))
+
+    def test_manifest_declares_download_foreground_service(self) -> None:
+        root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
+        attr = '{http://schemas.android.com/apk/res/android}'
+        permissions = {p.attrib[attr + 'name'] for p in root.findall('uses-permission')}
+        self.assertIn('android.permission.FOREGROUND_SERVICE_DATA_SYNC', permissions)
+        services = root.find('application').findall('service')
+        self.assertTrue(any(s.attrib.get(attr + 'name') == 'androidx.work.impl.foreground.SystemForegroundService'
+                            and s.attrib.get(attr + 'foregroundServiceType') == 'dataSync' for s in services))
+
+
+if __name__ == '__main__':
+    unittest.main()

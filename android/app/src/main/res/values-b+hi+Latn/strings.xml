@@ -1,6 +1,5 @@
-<!-- Hinglish text for the non-travel model benchmark. -->
 <resources>
-    <string name="app_name">Model runtime test</string>
+    <string name="app_name">GhumiGhumi</string>
     <string name="warning">Sirf developer test hai, travel guide nahin. Iska output travel ya safety decision ke liye use na karein. Test offline chalta hai.</string>
     <string name="choose_model">GGUF model chunein aur test chalayein</string>
     <string name="idle">800 MB tak ki compatible Gemma 3 1B Q4 GGUF file chunein. Temporary copy app ki private storage mein banegi.</string>
@@ -11,4 +10,38 @@
     <string name="speed">Pehle token ke baad speed: %1$.2f tokens/s (%2$d tokens)</string>
     <string name="memory">Maximum sampled process PSS: %1$.1f MiB</string>
     <string name="channel_name">Model test</string>
+    <string name="model_intro">Offline guide ke liye device par model download karein. Model app ki private storage mein rahega.</string>
+    <string name="model_not_configured">Is build mein model abhi publish nahi hua hai. Taiyar hone tak aap adhoora app dekh sakte hain.</string>
+    <string name="model_size">Download size: %1$.1f MB</string>
+    <string name="model_network">Internet data lagega aur samay lag sakta hai. Chahein to Wi-Fi se connect karein. Install se pehle file verify hogi.</string>
+    <string name="model_installed">Model download aur verify ho gaya.</string>
+    <string name="model_progress">Download: %1$.1f / %2$.1f MB. Download background mein chal sakta hai.</string>
+    <string name="model_failed">Download fail hua ya verify nahi ho saka. Internet aur khaali storage check karke dobara try karein.</string>
+    <string name="model_download">Model download karein</string>
+    <string name="continue_app">Aage badhein</string>
+    <string name="skip_setup">Abhi app dekhein</string>
+    <string name="download_notification">Model download aur verification chal raha hai</string>
+    <string name="model_download_channel">Model downloads</string>
+    <string name="back">Wapas</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_nearby">Aaspaas</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_safety">Safety</string>
+    <string name="nav_settings">Settings</string>
+    <string name="chat_unavailable">Chat abhi taiyar nahi hai. Verified region pack, safe routing aur model integration abhi baaki hain. Travel advice ke liye is app par nirbhar na rahein.</string>
+    <string name="source_offline">Source: offline data (abhi available nahi)</string>
+    <string name="nearby_unavailable">Verified region pack aur location milne par aaspaas ki jagah yahaan dikhegi.</string>
+    <string name="map_unavailable">Offline maps abhi available ya installed nahi hain.</string>
+    <string name="safety_unavailable">Reviewed local safety notes abhi available nahi hain.</string>
+    <string name="emergency_call">Emergency mein 112 par call karein. Is build mein state helplines aur coordinates available nahi hain.</string>
+    <string name="medical_disclaimer">Yeh app doctor ya local authorities ka substitute nahi hai.</string>
+    <string name="settings_unavailable">Language aur region pack settings abhi available nahi hain.</string>
+    <string name="attribution">Map data: © OpenStreetMap contributors. Travel information: Wikimedia contributors (jahaan use ho).</string>
+    <string name="model_settings">Model download</string>
+    <string name="open_benchmark">Developer benchmark kholen</string>
+    <string name="chat_question">Sawaal poochhein</string>
+    <string name="chat_send">Bhejein</string>
+    <string name="source_local_checks">Source: offline safety checks</string>
+    <string name="check_online">Main abhi ki jaankari verify nahi kar sakta. Online hone par kisi official source se check karein.</string>
+    <string name="dont_know">Mujhe nahi pata. Jawaab ke liye verified local jaankari abhi available nahi hai.</string>
 </resources>

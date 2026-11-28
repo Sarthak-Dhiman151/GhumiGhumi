@@ -1,0 +1,36 @@
+# Android architecture
+
+## Current implementation
+
+This is an early, single-activity Kotlin/Compose application, **not a finished guide**. The model is trained elsewhere. No model URL is configured, no real data pack is installed, and no Android build, download or inference has been tested here.
+
+```text
+MainActivity / Compose
+ ├─ ModelSetupScreen ──> WorkManager ──> ModelDownloadWorker
+ │                            │              └─ private files/models/<sha256>.gguf
+ │                            └─ resumable HTTP(S), progress and foreground notification
+ ├─ ChatScreen ──> ChatRouter ──> fixed emergency / check-online / no-data response
+ ├─ Nearby / Map / Safety / Settings ──> honest unavailable states
+ └─ Debug only: BenchmarkScreen ──> BenchmarkService ──> llama.cpp JNI benchmark
+```
+
+`ModelConfig` reads public build metadata from `local.properties`. The starting screen offers a single in-app download button, showing the expected size and network notice. The worker accepts an immutable Hugging Face HTTPS URL, limits redirects to Hugging Face domains, attempts byte-range resume, and verifies size, GGUF magic and a developer-supplied SHA-256 before moving the file into private app storage. WorkManager schedules the work across app recreation and uses a foreground notification. The checksum establishes consistency with the developer's metadata, not model safety or correctness. Exact HTTP/CDN and Android background behavior still require device testing.
+
+The current chat router **does not call the model**. It prioritizes some multilingual emergency keywords, returns a fixed offline emergency message for those, refuses live-fact questions, and says it does not know for everything else. Keyword detection is incomplete and is not a substitute for the full safety and emergency requirements. The UI identifies this as an unfinished build and does not show invented places, helplines, live status or safety notes. The model file has no chat integration yet. This conservative fallback is not a passed FR-1–FR-11 implementation.
+
+The existing native bridge is a developer benchmark only: its prompt is hard-coded and it copies a user-selected model temporarily. It does not provide session reuse, general prompts, token cancellation, or travel answers. It remains accessible only through a debug-build settings action. It performs inference in a foreground service on an IO dispatcher.
+
+## Target boundaries, not yet implemented
+
+- **UI / ViewModels:** five screens, shared state, explicit loading/error/empty states, translations and accessible navigation. Persist only non-sensitive settings; answer feedback contains no personal data.
+- **Packs:** user-approved Wi-Fi download, authenticated metadata, resumable transfer, checksum and atomic install/delete of one SQLite database and map tiles per region. Display version and size; retain existing pack on failure.
+- **Retrieval:** local SQLite FTS5 plus last-fix distance filter, at most five rows and a tested relevance threshold; empty results must prevent unsupported answers. Android FTS5 support and the pack schema require real-device testing.
+- **Router:** one decision point for emergency bypass, connectivity, freshness, local and live/cache paths, source labels, caution and no-guess rules. Emergency cards need verified state helplines and coordinates; fixed current fallback is incomplete.
+- **Inference:** service-owned llama.cpp model session, background execution, prompt/context token accounting, streaming and cancellation. Validate model output and enforce 1,024/120-token limits; don't trust the model alone for safety. Currently JNI only supports the benchmark.
+- **Location/maps/live:** privacy-preserving last GPS fix, MapLibre offline tiles and location dot; timestamped weather cache; explicit opt-in before any cloud fallback transmits text. No current implementation.
+
+Internet must never be required for installed offline capabilities. Do not send questions or GPS to model downloads or weather; cloud fallback requires informed opt-in. All verified safety notes must be current and attributed, and the model/OSM/Wikimedia licences must be audited before release.
+
+## Verification and release
+
+`tests/` exercises synthetic data and Python structural checks. Kotlin unit tests cover router/config logic but have not been run in the present environment. Android build, WorkManager and CDN behavior, airplane-mode flows, real-phone inference/performance, independent held-out evaluation and the 10-person field trial are all outstanding. See `TO_VERIFY.md`, `RUNTIME_DECISION.md`, and the original requirement PDFs. Passing an individual test does not satisfy the release gate.

@@ -1,6 +1,5 @@
-<!-- English text for the non-travel model benchmark. -->
 <resources>
-    <string name="app_name">Model runtime benchmark</string>
+    <string name="app_name">GhumiGhumi</string>
     <string name="warning">Developer test only, not a travel guide. Do not use its output for travel or safety decisions. This test runs offline.</string>
     <string name="choose_model">Choose GGUF model and run</string>
     <string name="idle">Select a compatible Gemma 3 1B Q4 GGUF file, no larger than 800 MB. It is copied temporarily to private app storage.</string>
@@ -11,4 +10,38 @@
     <string name="speed">Generation speed after first token: %1$.2f tokens/s (%2$d tokens)</string>
     <string name="memory">Maximum sampled process PSS: %1$.1f MiB</string>
     <string name="channel_name">Model benchmark</string>
+    <string name="model_intro">Download the on-device model to use the guide offline. The model stays in this app’s private storage.</string>
+    <string name="model_not_configured">The model is not published in this build yet. You can explore the unfinished app while it is being prepared.</string>
+    <string name="model_size">Download size: %1$.1f MB</string>
+    <string name="model_network">This uses internet data and may take a while. Connect to Wi-Fi if you prefer. The file is verified before installation.</string>
+    <string name="model_installed">Model downloaded and verified.</string>
+    <string name="model_progress">Downloading: %1$.1f of %2$.1f MB. The download can continue in the background.</string>
+    <string name="model_failed">Download failed or verification did not pass. Check your connection and free space, then try again.</string>
+    <string name="model_download">Download model</string>
+    <string name="continue_app">Continue</string>
+    <string name="skip_setup">Explore for now</string>
+    <string name="download_notification">Downloading and verifying the model</string>
+    <string name="model_download_channel">Model downloads</string>
+    <string name="back">Back</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_nearby">Nearby</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_safety">Safety</string>
+    <string name="nav_settings">Settings</string>
+    <string name="chat_unavailable">Chat is not ready yet. A verified region pack, safe routing and the model integration are still needed. Do not rely on this app for travel advice.</string>
+    <string name="source_offline">Source: offline data (not available yet)</string>
+    <string name="nearby_unavailable">Nearby places will appear here after verified region packs and location are available.</string>
+    <string name="map_unavailable">Offline maps are not installed or available yet.</string>
+    <string name="safety_unavailable">Reviewed local safety notes are not available yet.</string>
+    <string name="emergency_call">In an emergency, call 112. State helplines and coordinates are not available in this build.</string>
+    <string name="medical_disclaimer">This app is not a substitute for a doctor or local authorities.</string>
+    <string name="settings_unavailable">Language and region pack settings are not available yet.</string>
+    <string name="attribution">Map data: © OpenStreetMap contributors. Travel information: Wikimedia contributors (where used).</string>
+    <string name="model_settings">Model download</string>
+    <string name="open_benchmark">Open developer benchmark</string>
+    <string name="chat_question">Ask a question</string>
+    <string name="chat_send">Send</string>
+    <string name="source_local_checks">Source: offline safety checks</string>
+    <string name="check_online">I can’t verify current information. Please check with an authoritative source when online.</string>
+    <string name="dont_know">I don’t know. The verified local information needed to answer is not available yet.</string>
 </resources>

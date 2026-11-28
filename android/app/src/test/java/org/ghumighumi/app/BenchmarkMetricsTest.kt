@@ -1,5 +1,5 @@
 // Test metric parsing without an Android device or a model.
-package org.ghumighumi.benchmark
+package org.ghumighumi.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows

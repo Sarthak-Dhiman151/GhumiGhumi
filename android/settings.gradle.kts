@@ -1,5 +1,5 @@
-// Configure repositories and the two Phase 1 modules.
+// Configure repositories and app/runtime modules.
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-rootProject.name = "HimalayanGuideBenchmark"
+rootProject.name = "GhumiGhumi"
 include(":app", ":llm")

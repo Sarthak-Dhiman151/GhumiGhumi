@@ -1,6 +1,5 @@
-<!-- Hindi text for the non-travel model benchmark. -->
 <resources>
-    <string name="app_name">मॉडल रनटाइम परीक्षण</string>
+    <string name="app_name">घूमीघूमी</string>
     <string name="warning">केवल डेवलपर परीक्षण; यह यात्रा गाइड नहीं है। इसके उत्तर यात्रा या सुरक्षा निर्णय के लिए न लें। यह परीक्षण ऑफलाइन चलता है।</string>
     <string name="choose_model">GGUF मॉडल चुनें और चलाएं</string>
     <string name="idle">अधिकतम 800 MB की संगत Gemma 3 1B Q4 GGUF फ़ाइल चुनें। इसकी अस्थायी प्रति ऐप की निजी स्टोरेज में बनेगी।</string>
@@ -11,4 +10,38 @@
     <string name="speed">पहले टोकन के बाद गति: %1$.2f टोकन/सेकंड (%2$d टोकन)</string>
     <string name="memory">मापी गई अधिकतम प्रोसेस PSS: %1$.1f MiB</string>
     <string name="channel_name">मॉडल परीक्षण</string>
+    <string name="model_intro">ऑफ़लाइन गाइड के लिए डिवाइस पर मॉडल डाउनलोड करें। मॉडल ऐप की निजी स्टोरेज में रहेगा।</string>
+    <string name="model_not_configured">इस बिल्ड में मॉडल अभी प्रकाशित नहीं है। तैयार होने तक आप अधूरा ऐप देख सकते हैं।</string>
+    <string name="model_size">डाउनलोड आकार: %1$.1f MB</string>
+    <string name="model_network">इसमें इंटरनेट डेटा लगेगा और समय लग सकता है। चाहें तो वाई-फ़ाई से जुड़ें। इंस्टॉल करने से पहले फ़ाइल जाँची जाएगी।</string>
+    <string name="model_installed">मॉडल डाउनलोड और सत्यापित हो गया।</string>
+    <string name="model_progress">डाउनलोड: %1$.1f / %2$.1f MB। डाउनलोड बैकग्राउंड में जारी रह सकता है।</string>
+    <string name="model_failed">डाउनलोड विफल हुआ या जाँच पूरी नहीं हुई। इंटरनेट और खाली जगह जाँचकर फिर कोशिश करें।</string>
+    <string name="model_download">मॉडल डाउनलोड करें</string>
+    <string name="continue_app">आगे बढ़ें</string>
+    <string name="skip_setup">अभी ऐप देखें</string>
+    <string name="download_notification">मॉडल डाउनलोड और जाँच जारी है</string>
+    <string name="model_download_channel">मॉडल डाउनलोड</string>
+    <string name="back">वापस</string>
+    <string name="nav_chat">चैट</string>
+    <string name="nav_nearby">आसपास</string>
+    <string name="nav_map">नक्शा</string>
+    <string name="nav_safety">सुरक्षा</string>
+    <string name="nav_settings">सेटिंग</string>
+    <string name="chat_unavailable">चैट अभी तैयार नहीं है। सत्यापित क्षेत्र पैक, सुरक्षित रूटिंग और मॉडल जोड़ना बाकी है। यात्रा सलाह के लिए इस ऐप पर निर्भर न रहें।</string>
+    <string name="source_offline">स्रोत: ऑफ़लाइन डेटा (अभी उपलब्ध नहीं)</string>
+    <string name="nearby_unavailable">सत्यापित क्षेत्र पैक और स्थान उपलब्ध होने पर आसपास की जगहें यहाँ दिखेंगी।</string>
+    <string name="map_unavailable">ऑफ़लाइन नक्शे अभी उपलब्ध या इंस्टॉल नहीं हैं।</string>
+    <string name="safety_unavailable">समीक्षित स्थानीय सुरक्षा नोट अभी उपलब्ध नहीं हैं।</string>
+    <string name="emergency_call">आपातकाल में 112 पर कॉल करें। इस बिल्ड में राज्य हेल्पलाइन और निर्देशांक उपलब्ध नहीं हैं।</string>
+    <string name="medical_disclaimer">यह ऐप डॉक्टर या स्थानीय अधिकारियों का विकल्प नहीं है।</string>
+    <string name="settings_unavailable">भाषा और क्षेत्र पैक सेटिंग अभी उपलब्ध नहीं हैं।</string>
+    <string name="attribution">नक्शा डेटा: © OpenStreetMap contributors। यात्रा जानकारी: Wikimedia contributors (जहाँ उपयोग हो)।</string>
+    <string name="model_settings">मॉडल डाउनलोड</string>
+    <string name="open_benchmark">डेवलपर परीक्षण खोलें</string>
+    <string name="chat_question">प्रश्न पूछें</string>
+    <string name="chat_send">भेजें</string>
+    <string name="source_local_checks">स्रोत: ऑफ़लाइन सुरक्षा जाँच</string>
+    <string name="check_online">मैं अभी की जानकारी सत्यापित नहीं कर सकता। ऑनलाइन होने पर किसी आधिकारिक स्रोत से जाँचें।</string>
+    <string name="dont_know">मुझे नहीं पता। उत्तर के लिए सत्यापित स्थानीय जानकारी अभी उपलब्ध नहीं है।</string>
 </resources>

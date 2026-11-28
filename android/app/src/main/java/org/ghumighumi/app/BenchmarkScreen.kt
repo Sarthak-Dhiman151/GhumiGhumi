@@ -1,16 +1,15 @@
-// Display the benchmark and launch Android's local model file picker.
-package org.ghumighumi.benchmark
+// Optional developer-only runtime benchmark.
+package org.ghumighumi.app
 
 import android.content.Intent
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -18,19 +17,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
+@Composable
+internal fun BenchmarkScreen() {
+    val context = LocalContext.current
             val model: BenchmarkViewModel = viewModel()
             val result by model.result.collectAsState()
             val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                 if (uri != null && BenchmarkState.state.value.stage != Stage.RUNNING) {
-                    val intent = Intent(this, BenchmarkService::class.java).apply {
+                    val intent = Intent(context, BenchmarkService::class.java).apply {
                         data = uri
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    startForegroundService(intent)
+                    context.startForegroundService(intent)
                 }
             }
             MaterialTheme {
@@ -58,6 +56,4 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        }
-    }
 }

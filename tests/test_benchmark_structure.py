@@ -1,4 +1,4 @@
-"""Check benchmark resource completeness and basic offline manifest safety."""
+"""Check translated app resources and basic manifest privacy settings."""
 from pathlib import Path
 import re
 import unittest
@@ -28,11 +28,12 @@ class BenchmarkStructureTest(unittest.TestCase):
         self.assertEqual(formats[0], formats[1])
         self.assertEqual(formats[0], formats[2])
 
-    def test_benchmark_has_no_internet_or_location_permission(self) -> None:
+    def test_manifest_permits_downloads_without_location(self) -> None:
         manifest = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
         attr = '{http://schemas.android.com/apk/res/android}name'
         permissions = {item.attrib[attr] for item in manifest.findall('uses-permission')}
-        self.assertNotIn('android.permission.INTERNET', permissions)
+        self.assertIn('android.permission.INTERNET', permissions)
+        self.assertEqual(manifest.find('application').attrib['{http://schemas.android.com/apk/res/android}usesCleartextTraffic'], 'false')
         self.assertNotIn('android.permission.ACCESS_FINE_LOCATION', permissions)
         self.assertIn('android.permission.FOREGROUND_SERVICE', permissions)
 

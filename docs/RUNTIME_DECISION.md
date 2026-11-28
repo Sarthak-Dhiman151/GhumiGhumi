@@ -6,7 +6,7 @@
 
 - Default runtime: llama.cpp via JNI, pinned to commit `2881150433e320c3167fd54745d37b993863da2c`. MediaPipe has not been tried; the default has not yet been shown to fail.
 - Candidate base: Gemma 3 1B instruction-tuned, QAT Q4_0 GGUF. The suggested `ggml-org/gemma-3-1b-it-qat-GGUF` file is reported by its distributor as 720 MB; its exact bytes, integrity, licence applicability and actual phone performance have not been independently verified here. No model has been selected for release.
-- Android target: arm64, Android 10+, CPU inference, 1,024-token context and at most 120 generated tokens. It copies the chosen model temporarily into private cache and runs the fixed prompt in a foreground service on a background dispatcher. It has no network or location permission.
+- Android target: arm64, Android 10+, CPU inference, 1,024-token context and at most 120 generated tokens. It copies the chosen model temporarily into private cache and runs the fixed prompt in a foreground service on a background dispatcher. The benchmark itself makes no network or location calls. The app now has internet permission for user-started model downloads; location is not yet implemented.
 
 ## Measurements
 
