@@ -33,7 +33,7 @@ jobs:
           GHUMI_MODEL_SHA256: ${{ vars.GHUMI_MODEL_SHA256 }}
           GHUMI_MODEL_SIZE_BYTES: ${{ vars.GHUMI_MODEL_SIZE_BYTES }}
         run: |
-          if ! ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebug > /tmp/alpha-build.log 2>&1; then
+          if ! ./gradlew --no-daemon --console=plain :llm:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug > /tmp/alpha-build.log 2>&1; then
             cat /tmp/alpha-build.log
             python3 -c 'import pathlib; s=pathlib.Path("/tmp/alpha-build.log").read_text(errors="replace"); lines=[x for x in s.splitlines() if x.startswith(("e: ", "* ")) or " error:" in x or "failed" in x.lower() or "Could not" in x]; print("::error::" + "%0A".join(lines[-40:])[:12000])'
             exit 1
