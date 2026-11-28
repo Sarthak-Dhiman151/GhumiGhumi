@@ -24,7 +24,9 @@ internal fun ChatScreen(model: ChatViewModel = viewModel()) {
     val context = LocalContext.current
     val turns by model.turns.collectAsState()
     var question by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+    val scroll = rememberScrollState()
+    LaunchedEffect(turns.size) { if (turns.isNotEmpty()) scroll.animateScrollTo(scroll.maxValue) }
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionTitle(stringResource(R.string.chat_title), stringResource(R.string.chat_subtitle))
         GuideArtwork()

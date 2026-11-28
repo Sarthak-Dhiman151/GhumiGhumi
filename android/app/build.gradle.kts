@@ -1,3 +1,5 @@
+import java.util.Properties
+
 // Single-activity app with an optional developer benchmark.
 plugins {
     id("com.android.application")
@@ -5,7 +7,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 // Supply these public release values in local.properties, not credentials.
-val localConfig = java.util.Properties().apply {
+val localConfig = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
