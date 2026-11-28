@@ -34,3 +34,8 @@ data/packs/*
 *.key
 .env
 .env.*
+
+# Generated training drafts, review queues and datasets contain sourced data.
+training/generated/
+training/train.jsonl
+training/review_queue.csv
