@@ -1,0 +1,36 @@
+# Local Android configuration and build output.
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+
+# Python caches and local environments.
+__pycache__/
+*.py[cod]
+.venv/
+
+# Downloaded source data and generated packs; retain empty directory markers.
+data/raw/*
+!data/raw/.gitkeep
+data/packs/*
+!data/packs/.gitkeep
+
+# Model weights, adapters, keys, and signing material.
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.tflite
+*.task
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+.env.*

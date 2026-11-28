@@ -1,0 +1,21 @@
+# Download one verified llama.cpp source snapshot and link it into the JNI library.
+cmake_minimum_required(VERSION 3.22.1)
+project(ghumi_llm LANGUAGES C CXX)
+if(POLICY CMP0135)
+  cmake_policy(SET CMP0135 NEW)
+endif()
+include(FetchContent)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(llama
+  URL https://codeload.github.com/ggml-org/llama.cpp/tar.gz/2881150433e320c3167fd54745d37b993863da2c
+  URL_HASH SHA256=0dfb12d6f2d94b30f09c89d5f734edfb5fe3822c8d1d202c8610d7a49186de05)
+FetchContent_MakeAvailable(llama)
+add_library(ghumi_llm SHARED native_runner.cpp)
+target_link_libraries(ghumi_llm PRIVATE llama)
