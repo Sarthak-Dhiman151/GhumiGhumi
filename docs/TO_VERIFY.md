@@ -17,3 +17,4 @@
 
 - Configure the published public Hugging Face model URL, exact byte size and SHA-256; verify model licence and release provenance. Test the in-app download, HTTPS redirects, interrupted resume, low storage, bad checksums and notifications on real Android devices.
 - The new chat is a fixed-response safety-first fallback, not a model or retrieval implementation; keyword coverage, multilingual matching, router correctness and emergency behavior require independent testing.
+- Test alpha UI and accessibility on real Android phones, including language changes and persistence, light/dark appearance, emergency dialer, feedback and screen sizes. GitHub debug APKs are for testing only.

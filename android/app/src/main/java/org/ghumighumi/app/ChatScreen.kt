@@ -1,36 +1,74 @@
 package org.ghumighumi.app
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-/** Until packs and model integration are ready, only fixed safety-first answers are shown. */
 @Composable
-internal fun ChatScreen() {
+internal fun ChatScreen(model: ChatViewModel = viewModel()) {
+    val context = LocalContext.current
+    val turns by model.turns.collectAsState()
     var question by rememberSaveable { mutableStateOf("") }
-    var decision by remember { mutableStateOf<ChatRouter.Decision?>(null) }
-    Text(stringResource(R.string.chat_unavailable), fontSize = 16.sp)
-    OutlinedTextField(value = question, onValueChange = { question = it },
-        label = { Text(stringResource(R.string.chat_question), fontSize = 16.sp) },
-        modifier = Modifier.fillMaxWidth(), maxLines = 4)
-    Button(onClick = { decision = ChatRouter.decide(question); question = "" }, enabled = question.isNotBlank()) {
-        Text(stringResource(R.string.chat_send), fontSize = 16.sp)
-    }
-    decision?.let {
-        HorizontalDivider()
-        Text(stringResource(R.string.source_local_checks), fontSize = 16.sp)
-        when (it) {
-            ChatRouter.Decision.EMERGENCY -> {
-                Text(stringResource(R.string.emergency_call), fontSize = 16.sp)
-                Text(stringResource(R.string.medical_disclaimer), fontSize = 16.sp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SectionTitle(stringResource(R.string.chat_title), stringResource(R.string.chat_subtitle))
+        GuideArtwork()
+        InfoCard(Icons.Default.AutoAwesome, stringResource(R.string.chat_welcome), stringResource(R.string.chat_unavailable))
+        turns.forEach { turn ->
+            Surface(modifier = Modifier.fillMaxWidth(.9f).align(Alignment.End), shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.primaryContainer) {
+                Text(turn.question, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
             }
-            ChatRouter.Decision.CHECK_ONLINE -> Text(stringResource(R.string.check_online), fontSize = 16.sp)
-            ChatRouter.Decision.NO_DATA -> Text(stringResource(R.string.dont_know), fontSize = 16.sp)
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AssistChip(onClick = {}, enabled = false, label = { Text(stringResource(R.string.source_local_checks)) })
+                    val answer = when (turn.decision) {
+                        ChatRouter.Decision.EMERGENCY -> R.string.emergency_call
+                        ChatRouter.Decision.CHECK_ONLINE -> R.string.check_online
+                        ChatRouter.Decision.NO_DATA -> R.string.dont_know
+                    }
+                    Text(stringResource(answer), style = MaterialTheme.typography.bodyMedium)
+                    if (turn.decision == ChatRouter.Decision.EMERGENCY) {
+                        Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodyMedium)
+                        OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112"))) }) {
+                            Text(stringResource(R.string.open_dialer))
+                        }
+                    }
+                    TextButton(enabled = !turn.flagged, onClick = {
+                        model.flag(turn.id) {
+                            val prefs = context.getSharedPreferences("feedback_counts", 0)
+                            prefs.edit().putInt("unhelpful", prefs.getInt("unhelpful", 0) + 1).apply()
+                        }
+                    }) {
+                        Icon(Icons.Default.Flag, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(if (turn.flagged) R.string.feedback_saved else R.string.flag_answer))
+                    }
+                }
+            }
         }
+        OutlinedTextField(value = question, onValueChange = { question = it.take(2000) },
+            label = { Text(stringResource(R.string.chat_question)) },
+            modifier = Modifier.fillMaxWidth(), maxLines = 4)
+        Button(onClick = { model.send(question); question = "" }, enabled = question.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Send, contentDescription = null)
+            Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.chat_send))
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }

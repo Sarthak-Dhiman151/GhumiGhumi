@@ -10,13 +10,13 @@ MainActivity / Compose
  │                            │              └─ private files/models/<sha256>.gguf
  │                            └─ resumable HTTP(S), progress and foreground notification
  ├─ ChatScreen ──> ChatRouter ──> fixed emergency / check-online / no-data response
- ├─ Nearby / Map / Safety / Settings ──> honest unavailable states
+ ├─ Nearby / Map / Safety / Settings ──> unavailable states, dialer, language/theme settings
  └─ Debug only: BenchmarkScreen ──> BenchmarkService ──> llama.cpp JNI benchmark
 ```
 
 `ModelConfig` reads public build metadata from `local.properties`. The starting screen offers a single in-app download button, showing the expected size and network notice. The worker accepts an immutable Hugging Face HTTPS URL, limits redirects to Hugging Face domains, attempts byte-range resume, and verifies size, GGUF magic and a developer-supplied SHA-256 before moving the file into private app storage. WorkManager schedules the work across app recreation and uses a foreground notification. The checksum establishes consistency with the developer's metadata, not model safety or correctness. Exact HTTP/CDN and Android background behavior still require device testing.
 
-The current chat router **does not call the model**. It prioritizes some multilingual emergency keywords, returns a fixed offline emergency message for those, refuses live-fact questions, and says it does not know for everything else. Keyword detection is incomplete and is not a substitute for the full safety and emergency requirements. The UI identifies this as an unfinished build and does not show invented places, helplines, live status or safety notes. The model file has no chat integration yet. This conservative fallback is not a passed FR-1–FR-11 implementation.
+The current chat router **does not call the model**. It prioritizes some multilingual emergency keywords, returns a fixed offline emergency message for those, refuses live-fact questions, and says it does not know for everything else. Keyword detection is incomplete and is not a substitute for the full safety and emergency requirements. The Material 3 UI uses localized English, Hindi and Hinglish resources, persists language/theme choices, offers an emergency dialer shortcut and stores only an anonymous feedback count. It identifies this as an unfinished build and does not show invented places, helplines, live status or safety notes. The model file has no chat integration yet. This conservative fallback is not a passed FR-1–FR-11 implementation.
 
 The existing native bridge is a developer benchmark only: its prompt is hard-coded and it copies a user-selected model temporarily. It does not provide session reuse, general prompts, token cancellation, or travel answers. It remains accessible only through a debug-build settings action. It performs inference in a foreground service on an IO dispatcher.
 

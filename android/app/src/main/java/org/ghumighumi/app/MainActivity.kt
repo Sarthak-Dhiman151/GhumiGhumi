@@ -1,39 +1,50 @@
 package org.ghumighumi.app
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.work.*
 import java.io.File
 
 private const val DOWNLOAD_WORK = "model-download"
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) { super.attachBaseContext(GuidePreferences.localized(newBase)) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) { GuideApp() } }
+        setContent {
+            var theme by remember { mutableStateOf(GuidePreferences.theme(this)) }
+            GuideTheme(theme) {
+                GuideApp(onLanguage = { GuidePreferences.saveLanguage(this, it); recreate() },
+                    onTheme = { GuidePreferences.saveTheme(this, it); theme = it })
+            }
+        }
     }
 }
 
+private data class Destination(val title: Int, val icon: ImageVector)
+
 @Composable
-private fun GuideApp() {
+private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
     val context = LocalContext.current
     val config = remember { ModelConfig.fromBuild() }
     val workManager = remember { WorkManager.getInstance(context) }
@@ -45,47 +56,48 @@ private fun GuideApp() {
     var showSetup by rememberSaveable { mutableStateOf(!installed) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var showBenchmark by rememberSaveable { mutableStateOf(false) }
+    var theme by remember { mutableStateOf(GuidePreferences.theme(context)) }
     if (showSetup) {
         ModelSetupScreen(config, currentWork, installed, onDownload = {
             val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-                .build()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
             workManager.enqueueUniqueWork(DOWNLOAD_WORK, ExistingWorkPolicy.KEEP, request)
         }, onContinue = { showSetup = false })
     } else if (showBenchmark && BuildConfig.DEBUG) {
         Column {
-            TextButton(onClick = { showBenchmark = false }) { Text(stringResource(R.string.back), fontSize = 16.sp) }
+            TextButton(onClick = { showBenchmark = false }) { Text(stringResource(R.string.back)) }
             BenchmarkScreen()
         }
     } else {
-        val screens = listOf(R.string.nav_chat, R.string.nav_nearby, R.string.nav_map, R.string.nav_safety, R.string.nav_settings)
-        Scaffold(bottomBar = {
-            NavigationBar {
-                screens.forEachIndexed { index, title ->
-                    NavigationBarItem(selected = selected == index, onClick = { selected = index },
-                        icon = { Text(stringResource(title), fontSize = 16.sp, maxLines = 1) }, label = null,
-                        alwaysShowLabel = false)
+        val screens = listOf(Destination(R.string.nav_chat, Icons.Default.Chat), Destination(R.string.nav_nearby, Icons.Default.Place),
+            Destination(R.string.nav_map, Icons.Default.Map), Destination(R.string.nav_safety, Icons.Default.Security),
+            Destination(R.string.nav_settings, Icons.Default.Settings))
+        Scaffold(
+            topBar = { Surface(color = MaterialTheme.colorScheme.background) {
+                Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.alpha_badge), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 }
-            }
-        }) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(screens[selected]), style = MaterialTheme.typography.headlineSmall)
+            } },
+            bottomBar = { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                screens.forEachIndexed { index, destination ->
+                    NavigationBarItem(selected = selected == index, onClick = { selected = index },
+                        icon = { Icon(destination.icon, contentDescription = null) },
+                        label = { Text(stringResource(destination.title), maxLines = 1) }, alwaysShowLabel = true)
+                }
+            } }
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
                 when (selected) {
                     0 -> ChatScreen()
-                    1 -> Text(stringResource(R.string.nearby_unavailable), fontSize = 16.sp)
-                    2 -> Text(stringResource(R.string.map_unavailable), fontSize = 16.sp)
-                    3 -> {
-                        Text(stringResource(R.string.safety_unavailable), fontSize = 16.sp)
-                        Text(stringResource(R.string.emergency_call), fontSize = 16.sp)
-                        Text(stringResource(R.string.medical_disclaimer), fontSize = 16.sp)
-                    }
-                    4 -> {
-                        Text(stringResource(R.string.settings_unavailable), fontSize = 16.sp)
-                        Text(stringResource(R.string.attribution), fontSize = 16.sp)
-                        OutlinedButton(onClick = { showSetup = true }) { Text(stringResource(R.string.model_settings)) }
-                        if (BuildConfig.DEBUG) OutlinedButton(onClick = { showBenchmark = true }) { Text(stringResource(R.string.open_benchmark)) }
-                    }
+                    1 -> NearbyScreen()
+                    2 -> MapScreen()
+                    3 -> SafetyScreen()
+                    4 -> SettingsScreen(GuidePreferences.language(context), theme,
+                        onLanguage = onLanguage,
+                        onTheme = { theme = it; onTheme(it) },
+                        onModel = { showSetup = true }, onBenchmark = { showBenchmark = true })
                 }
             }
         }
@@ -100,29 +112,33 @@ private fun ModelSetupScreen(config: ModelConfig, work: WorkInfo?, installed: Bo
     val active = work?.state == WorkInfo.State.RUNNING || work?.state == WorkInfo.State.ENQUEUED || work?.state == WorkInfo.State.BLOCKED
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.model_intro), fontSize = 16.sp)
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        GuideArtwork()
+        Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.model_intro), style = MaterialTheme.typography.bodyMedium)
         if (!config.isValid()) {
-            Text(stringResource(R.string.model_not_configured), fontSize = 16.sp)
+            InfoCard(Icons.Default.Info, stringResource(R.string.setup_not_ready), stringResource(R.string.model_not_configured))
         } else {
-            Text(stringResource(R.string.model_size, config.sizeBytes / 1_000_000.0), fontSize = 16.sp)
-            Text(stringResource(R.string.model_network), fontSize = 16.sp)
-            if (installed) Text(stringResource(R.string.model_installed), fontSize = 16.sp)
+            Text(stringResource(R.string.model_size, config.sizeBytes / 1_000_000.0), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.model_network), style = MaterialTheme.typography.bodyMedium)
+            if (installed) Text(stringResource(R.string.model_installed), style = MaterialTheme.typography.bodyMedium)
             else if (active) {
                 val bytes = work?.progress?.getLong("bytes", 0L) ?: 0L
                 LinearProgressIndicator(progress = { (bytes.toFloat() / config.sizeBytes).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-                Text(stringResource(R.string.model_progress, bytes / 1_000_000.0, config.sizeBytes / 1_000_000.0), fontSize = 16.sp)
+                Text(stringResource(R.string.model_progress, bytes / 1_000_000.0, config.sizeBytes / 1_000_000.0), style = MaterialTheme.typography.bodyMedium)
             } else {
-                if (work?.state == WorkInfo.State.FAILED) Text(stringResource(R.string.model_failed), fontSize = 16.sp)
-                Button(onClick = {
-                    if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                if (work?.state == WorkInfo.State.FAILED) Text(stringResource(R.string.model_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Button(modifier = Modifier.fillMaxWidth(), onClick = {
+                    if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                         permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else onDownload()
-                }) { Text(stringResource(R.string.model_download), fontSize = 16.sp) }
+                    else onDownload()
+                }) { Text(stringResource(R.string.model_download)) }
             }
         }
-        OutlinedButton(onClick = onContinue) {
-            Text(stringResource(if (installed) R.string.continue_app else R.string.skip_setup), fontSize = 16.sp)
+        OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(if (installed) R.string.continue_app else R.string.skip_setup))
         }
+        Spacer(Modifier.height(12.dp))
     }
 }

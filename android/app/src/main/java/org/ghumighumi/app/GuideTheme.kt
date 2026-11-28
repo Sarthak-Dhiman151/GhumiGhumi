@@ -1,0 +1,45 @@
+package org.ghumighumi.app
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val LightColors = lightColorScheme(
+    primary = Color(0xFF285B4D), onPrimary = Color.White, primaryContainer = Color(0xFFD4EADD),
+    onPrimaryContainer = Color(0xFF113B30), secondary = Color(0xFFA14D31),
+    secondaryContainer = Color(0xFFFFDBCC), onSecondaryContainer = Color(0xFF3C180A),
+    background = Color(0xFFF8F8F2), surface = Color(0xFFFDFDF8),
+    surfaceVariant = Color(0xFFE4EAE1), outlineVariant = Color(0xFFBFCBC0),
+)
+private val DarkColors = darkColorScheme(
+    primary = Color(0xFF9BD5BB), onPrimary = Color(0xFF003828),
+    primaryContainer = Color(0xFF17493B), onPrimaryContainer = Color(0xFFB7F1D5),
+    secondary = Color(0xFFFFB59A), secondaryContainer = Color(0xFF78341D),
+    background = Color(0xFF111914), surface = Color(0xFF17211A),
+    surfaceVariant = Color(0xFF3F4941), outlineVariant = Color(0xFF3F4941),
+)
+private val GuideShapes = Shapes(
+    small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp), extraLarge = RoundedCornerShape(32.dp),
+)
+private val BaseTypography = Typography()
+private val GuideTypography = BaseTypography.copy(
+    headlineMedium = BaseTypography.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
+    headlineSmall = BaseTypography.headlineSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp),
+    titleLarge = BaseTypography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+    titleMedium = BaseTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
+    bodyMedium = BaseTypography.bodyMedium.copy(fontSize = 16.sp, lineHeight = 24.sp),
+    labelLarge = BaseTypography.labelLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+)
+
+@Composable
+internal fun GuideTheme(mode: String, content: @Composable () -> Unit) {
+    val dark = when (mode) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors,
+        typography = GuideTypography, shapes = GuideShapes, content = content)
+}
