@@ -60,7 +60,7 @@ py -3 -m unittest discover -s tests -p 'test_*.py' -v
 
 The checker prints one `OK` or `MISSING` line for Python, Git, JDK 17, Android Studio, Android SDK and NDK. Once all are installed and detected, expect `Result: all Phase 0 tool checks passed.` and exit code 0. A missing check returns exit code 1; follow the installation steps and run it again. It checks presence and reported Java versions, not whether an Android project can build.
 
-The Python unit tests should end with `Ran 7 tests` and `OK`; their runtime varies. If Studio or the SDK is installed in a nonstandard location, pass the paths printed by Studio (substitute your real paths and keep the quotes):
+The Python unit tests should end with `Ran 15 tests` and `OK`; their runtime varies. If Studio or the SDK is installed in a nonstandard location, pass the paths printed by Studio (substitute your real paths and keep the quotes):
 
 ```sh
 python3 tests/check_setup.py --studio-path "/path/to/android-studio" --sdk-path "/path/to/Android/Sdk"
@@ -71,7 +71,7 @@ On Windows use the same arguments with `py -3 tests/check_setup.py` and Windows 
 ## Project folders
 
 - `docs/`: original MVP Spec, PRD and SRS PDFs, plus the decision log and initially empty tracking files.
-- `data/raw/`, `data/scripts/`, `data/safety_notes/`, `data/packs/`: future source data, import/build scripts, reviewed safety notes and SQLite packs.
+- `data/raw/`, `data/scripts/`, `data/safety_notes/`, `data/packs/`: ignored source data, preparatory import/build scripts, future reviewed safety notes and SQLite packs. See `docs/DATA_PACKS.md`.
 - `training/`, `training/eval/`: future training and evaluation code and records.
 - `android/`: the benchmark app and JNI runtime; retrieval, routing, live-data, pack and map modules are placeholders.
 - `tests/`: the setup checker and host-side structural tests. The benchmark also has Kotlin unit tests under `android/app/src/test/`.
@@ -111,4 +111,4 @@ If the app shows a failure, check model format and size, free storage, the arm64
 
 ## Phase status
 
-Phase 0 has not been checked on the owner's machine. Phase 1's JNI code has linked on a Linux x86-64 host, but the Android build, Kotlin tests, actual model inference and phone measurements remain unverified. See `docs/RUNTIME_DECISION.md` for the exact gate and limitations. A real 6 GB phone test is required before the runtime can be accepted; no model or dataset has been committed.
+Phase 0 has not been checked on the owner's machine. Phase 1's JNI code has linked on a Linux x86-64 host, but the Android build, Kotlin tests, actual model inference and phone measurements remain unverified. See `docs/RUNTIME_DECISION.md` for the exact gate and limitations. A real 6 GB phone test is required before the runtime can be accepted. Preparatory data-pack tools exist, but there are no verified real inputs or completed region packs; see `docs/DATA_PACKS.md`. No model or dataset has been committed.
