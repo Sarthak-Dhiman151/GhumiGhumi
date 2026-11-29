@@ -101,4 +101,16 @@
     <string name="map_delete_pin">Delete pin</string>
     <string name="inference_channel">On-device inference</string>
     <string name="inference_notification">Processing on this device</string>
+    <string name="voice_title">Voice preview</string>
+    <string name="voice_notice">Try hands-free, turn-by-turn voice with your device’s on-device speech service and an installed offline voice. Microphone audio and spoken text are handled by your system services. This preview gives fixed responses, not LLM answers. It stops when you leave chat, after 8 turns or 3 minutes.</string>
+    <string name="voice_idle">Microphone is off.</string>
+    <string name="voice_listening">Microphone on · listening</string>
+    <string name="voice_waiting">Preparing the next turn · microphone off</string>
+    <string name="voice_speaking">Speaking · microphone off</string>
+    <string name="voice_unavailable">On-device speech or an installed offline voice is unavailable for this language. Check device speech settings or use text. Android 12 or newer is required for this preview.</string>
+    <string name="voice_permission_denied">Microphone permission was not granted. You can continue typing.</string>
+    <string name="voice_error">Voice stopped due to a speech-service error. You can try again or type.</string>
+    <string name="voice_finished">Voice session ended. Tap start to begin again.</string>
+    <string name="voice_start">Start voice preview</string>
+    <string name="voice_stop">Stop voice</string>
 </resources>

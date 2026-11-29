@@ -101,4 +101,16 @@
     <string name="map_delete_pin">Pin delete karein</string>
     <string name="inference_channel">On-device inference</string>
     <string name="inference_notification">Is device par processing chal rahi hai</string>
+    <string name="voice_title">Voice preview</string>
+    <string name="voice_notice">Device ki on-device speech service aur installed offline voice se haath-mukt, baari-baari baat karein. Microphone audio aur bole jaane wala text system services sambhalti hain. Is preview mein fixed jawaab hain, LLM jawaab nahi. Chat chhodne par, 8 turns ya 3 minute baad band hota hai.</string>
+    <string name="voice_idle">Microphone band hai.</string>
+    <string name="voice_listening">Microphone on · sun raha hai</string>
+    <string name="voice_waiting">Agli baari taiyar · microphone band</string>
+    <string name="voice_speaking">Bol raha hai · microphone band</string>
+    <string name="voice_unavailable">Is language mein on-device speech ya installed offline voice available nahi hai. Device ki speech settings check karein ya type karein. Is preview ke liye Android 12 ya naya version chahiye.</string>
+    <string name="voice_permission_denied">Microphone permission nahi mili. Aap type kar sakte hain.</string>
+    <string name="voice_error">Speech service error ke kaaran voice ruk gaya. Dobara try karein ya type karein.</string>
+    <string name="voice_finished">Voice session khatam hua. Dobara shuru karne ke liye start karein.</string>
+    <string name="voice_start">Voice preview shuru karein</string>
+    <string name="voice_stop">Voice band karein</string>
 </resources>
