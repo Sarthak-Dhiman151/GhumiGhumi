@@ -23,6 +23,11 @@ def normalize(text: str) -> str:
     return ' '.join(unicodedata.normalize('NFKC', text).casefold().split())
 
 
+def spreadsheet_safe(text: str) -> str:
+    """Keep untrusted text from being interpreted as a spreadsheet formula."""
+    return "'" + text if text.lstrip().startswith(("=", "+", "-", "@")) else text
+
+
 def question_id(item: dict[str, Any]) -> str:
     payload = {key: value for key, value in item.items() if key != 'id'}
     data = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
