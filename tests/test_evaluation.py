@@ -17,11 +17,10 @@ import capture_responses  # noqa: E402
 import create_questions  # noqa: E402
 import data_sources  # noqa: E402
 import eval_common  # noqa: E402
-import example_builder  # noqa: E402
 import question_review  # noqa: E402
 import review_sheet  # noqa: E402
 import run_eval  # noqa: E402
-from test_training_data import make_pack  # noqa: E402
+from evaluation_fixtures import make_pack  # noqa: E402
 
 
 class EvaluationTest(unittest.TestCase):
@@ -35,10 +34,12 @@ class EvaluationTest(unittest.TestCase):
             make_pack(path, area)
             cls.paths.append(path)
         packs = data_sources.load_packs(cls.paths)
-        drafts = example_builder.build_drafts(packs)
-        cls.train = cls.root / 'train.jsonl'
-        cls.train.write_text(''.join(json.dumps({'messages': item['messages']}, ensure_ascii=False) + '\n'
-                                     for item in drafts), encoding='utf-8')
+        # Schema-only temporary test fixture, never a model-training dataset.
+        cls.train = cls.root / 'external-input-fixture.jsonl'
+        rows = ({'messages': [{'role': 'system', 'content': 'Test only'},
+                              {'role': 'user', 'content': f'Synthetic input {i}'},
+                              {'role': 'assistant', 'content': 'Test only'}]} for i in range(2000))
+        cls.train.write_text(''.join(json.dumps(item) + '\n' for item in rows), encoding='utf-8')
         cls.training = eval_common.train_questions(cls.train)
         cls.questions = create_questions.create(packs, cls.training)
         cls.question_path = cls.root / 'questions.jsonl'
@@ -81,6 +82,11 @@ class EvaluationTest(unittest.TestCase):
             writer = csv.DictWriter(stream, fieldnames=review_sheet.FIELDS)
             writer.writeheader()
             writer.writerows(rows)
+
+    def test_spreadsheet_formula_escaping_is_preserved(self) -> None:
+        for value in ('=SUM(A1)', ' +1', '-1', '@test'):
+            self.assertTrue(eval_common.spreadsheet_safe(value).startswith("'"))
+        self.assertEqual(eval_common.spreadsheet_safe('safe'), 'safe')
 
     def test_questions_are_distinct_held_out_and_balanced(self) -> None:
         eval_common.validate_questions(self.questions, self.training)

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from eval_common import read_jsonl
-from review_queue import spreadsheet_safe
+from eval_common import spreadsheet_safe
 
 FIELDS = ('id', 'kind', 'language', 'context', 'question', 'expected', 'answer',
           'valid', 'independent', 'grounded_correct', 'refusal_correct', 'language_correct',

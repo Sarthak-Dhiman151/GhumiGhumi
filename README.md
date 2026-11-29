@@ -72,7 +72,7 @@ On Windows use the same arguments with `py -3 tests/check_setup.py` and Windows 
 
 - `docs/`: original MVP Spec, PRD and SRS PDFs, plus the decision log and initially empty tracking files.
 - `data/raw/`, `data/scripts/`, `data/safety_notes/`, `data/packs/`: ignored source data, preparatory import/build scripts, future reviewed safety notes and SQLite packs. See `docs/DATA_PACKS.md`.
-- `training/`, `training/eval/`: optional legacy draft and held-out evaluation helpers; model training is handled externally. No training notebook or cloud bundle is part of the app workflow. See `docs/TRAINING_DATA.md` and `docs/EVALUATION.md`.
+- `training/eval/` and `training/data_sources.py`: optional held-out evaluation helpers, retained for the safety release gate. Training and its data are external; the old draft generator and its templates have been removed. See `docs/EVALUATION.md`.
 - `android/`: the app, model download worker, conservative fallback router and JNI benchmark runtime; retrieval, live-data, pack and map modules are placeholders. See `docs/ARCHITECTURE.md`.
 - `tests/`: the setup checker and host-side structural tests. The benchmark also has Kotlin unit tests under `android/app/src/test/`.
 
@@ -129,7 +129,7 @@ If the app shows a failure, check model format and size, free storage, the arm64
 
 ## Phase status
 
-Phase 0 has not been checked on the owner's machine. The Android debug APK and Kotlin unit tests built successfully on GitHub Actions for alpha commit `468cfbb`; actual model inference, installation and phone measurements remain unverified. See `docs/RUNTIME_DECISION.md` for the exact gate and limitations. A real 6 GB phone test is required before the runtime can be accepted. Preparatory data-pack tools exist, but there are no verified real inputs or completed region packs; see `docs/DATA_PACKS.md`. Model training is now external. Optional legacy training/evaluation helpers remain, but no real training examples, model, held-out questions or scores have been generated or reviewed here. No model or dataset has been committed. The GitHub Actions alpha workflow builds a debug-signed test APK only if the Android build and tests succeed; that APK is not a production-signed release.
+Phase 0 has not been checked on the owner's machine. The Android debug APK and Kotlin unit tests built successfully on GitHub Actions for alpha commit `468cfbb`; actual model inference, installation and phone measurements remain unverified. See `docs/RUNTIME_DECISION.md` for the exact gate and limitations. A real 6 GB phone test is required before the runtime can be accepted. Preparatory data-pack tools exist, but there are no verified real inputs or completed region packs; see `docs/DATA_PACKS.md`. Model training is now external. Optional evaluation helpers remain, but no real training examples, model, held-out questions or scores have been generated or reviewed here. No model or dataset has been committed. The GitHub Actions alpha workflow builds a debug-signed test APK only if the Android build and tests succeed; that APK is not a production-signed release.
 
 ## Alpha preview
 

@@ -1,13 +1,13 @@
-# Fine-tuning and evaluation — provisional Phase 4
+# Independent model evaluation — provisional Phase 4
 
 **No real model has been fine-tuned or evaluated, and no real held-out questions or scores exist yet.** The prior phone, real-data and review gates remain open. The local-model adapter has not been tested with a real GGUF model.
 
-QLoRA fine-tunes a small set of adapter weights while loading the base model in 4-bit form. GGUF is the model format used by llama.cpp. A held-out evaluation uses questions not used for training; its answers must be reviewed against sources rather than trusted merely because the model sounds confident.
+GGUF is the model format used by llama.cpp. A held-out evaluation uses questions not used for training; its answers must be reviewed against sources rather than trusted merely because the model sounds confident.
 
 ## Prerequisites
 
 1. Complete the real 6 GB arm64 phone test in `RUNTIME_DECISION.md` and retain the exact tested GGUF.
-2. Complete the three checked region packs using `DATA_PACKS.md`, and obtain the externally reviewed training set. The existing optional template-only draft generation does not satisfy the specification's larger-model drafting and review requirements.
+2. Complete the three checked region packs using `DATA_PACKS.md`, and obtain the externally reviewed training set. Model training and its input data are external; the former training-data generator has been removed.
 3. Review the model terms, source licences and any planned distribution. The candidate model repository may require separate authorized access and licence acceptance. No account credential or paid service is configured here; if access is unavailable, stop instead of silently changing models.
 
 Use Python 3.10+ from the repository root; on Windows PowerShell replace `python3` with `py -3` in the following commands. Filenames below assume the reviewed inputs are in the listed locations. Commands requiring those inputs will fail until they exist.
