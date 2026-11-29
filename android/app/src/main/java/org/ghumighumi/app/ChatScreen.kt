@@ -64,6 +64,7 @@ internal fun ChatScreen(model: ChatViewModel = viewModel()) {
                 }
             }
         }
+        VoiceControls(model)
         OutlinedTextField(value = question, onValueChange = { question = it.take(2000) },
             label = { Text(stringResource(R.string.chat_question)) },
             modifier = Modifier.fillMaxWidth(), maxLines = 4)

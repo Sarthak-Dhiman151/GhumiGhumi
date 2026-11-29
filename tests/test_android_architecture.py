@@ -59,6 +59,22 @@ class AndroidArchitectureTest(unittest.TestCase):
                                if s.attrib.get(attr + 'name') == '.InferenceService')
         self.assertEqual(service_element.attrib[attr + 'exported'], 'false')
 
+    def test_voice_preview_is_explicit_and_does_not_use_default_recognizer(self) -> None:
+        voice_input = (JAVA / 'AndroidVoiceInput.kt').read_text()
+        voice_output = (JAVA / 'AndroidVoiceOutput.kt').read_text()
+        controls = (JAVA / 'VoiceControls.kt').read_text()
+        coordinator = (JAVA / 'VoiceCoordinator.kt').read_text()
+        self.assertIn('createOnDeviceSpeechRecognizer', voice_input)
+        self.assertNotIn('createSpeechRecognizer(', voice_input)
+        self.assertIn('isNetworkConnectionRequired', voice_output)
+        self.assertIn('KEY_FEATURE_NOT_INSTALLED', voice_output)
+        self.assertIn('Lifecycle.Event.ON_STOP', controls)
+        self.assertIn('Manifest.permission.RECORD_AUDIO', controls)
+        self.assertIn('const val MAX_TURNS = 8', coordinator)
+        self.assertIn('const val SESSION_LIMIT_MS = 180_000L', coordinator)
+        self.assertNotIn('NativeRunner', controls)
+        self.assertNotIn('InferenceService', controls)
+
     def test_manifest_declares_download_foreground_service(self) -> None:
         root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
         attr = '{http://schemas.android.com/apk/res/android}'

@@ -101,4 +101,16 @@
     <string name="map_delete_pin">पिन हटाएँ</string>
     <string name="inference_channel">डिवाइस पर इन्फ़रेंस</string>
     <string name="inference_notification">इस डिवाइस पर प्रक्रिया जारी है</string>
+    <string name="voice_title">आवाज़ पूर्वावलोकन</string>
+    <string name="voice_notice">डिवाइस की ऑन-डिवाइस वाक् सेवा और इंस्टॉल की गई ऑफ़लाइन आवाज़ से बारी-बारी बिना हाथ लगाए बोलें। माइक्रोफ़ोन की आवाज़ और बोले जाने वाले पाठ को सिस्टम सेवाएँ संभालती हैं। यह पूर्वावलोकन LLM के नहीं, तय उत्तर देता है। चैट छोड़ने पर, 8 बारी या 3 मिनट बाद बंद होता है।</string>
+    <string name="voice_idle">माइक्रोफ़ोन बंद है।</string>
+    <string name="voice_listening">माइक्रोफ़ोन चालू · सुन रहा है</string>
+    <string name="voice_waiting">अगली बारी तैयार · माइक्रोफ़ोन बंद</string>
+    <string name="voice_speaking">बोल रहा है · माइक्रोफ़ोन बंद</string>
+    <string name="voice_unavailable">इस भाषा में ऑन-डिवाइस वाक् सेवा या इंस्टॉल की गई ऑफ़लाइन आवाज़ उपलब्ध नहीं है। डिवाइस की वाक् सेटिंग जाँचें या लिखें। इस पूर्वावलोकन के लिए Android 12 या नया संस्करण चाहिए।</string>
+    <string name="voice_permission_denied">माइक्रोफ़ोन की अनुमति नहीं मिली। आप लिख सकते हैं।</string>
+    <string name="voice_error">वाक् सेवा की त्रुटि के कारण आवाज़ बंद हुई। फिर कोशिश करें या लिखें।</string>
+    <string name="voice_finished">आवाज़ सत्र समाप्त हुआ। फिर शुरू करने के लिए बटन दबाएँ।</string>
+    <string name="voice_start">आवाज़ पूर्वावलोकन शुरू करें</string>
+    <string name="voice_stop">आवाज़ बंद करें</string>
 </resources>
