@@ -1,5 +1,5 @@
 // Hold benchmark state outside the UI so activity recreation does not restart it.
-package org.ghumighumi.benchmark
+package org.ghumighumi.app
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,6 +1,6 @@
-# Himalayan travel guide — runtime benchmark
+# GhumiGhumi — Android travel guide (in development)
 
-This project is planned as an offline-first Android travel guide for Kullu-Manali, Shimla and Rishikesh. The current Android app is a **developer-only runtime benchmark**, not a travel guide. There is no bundled model, region pack, release APK or field-test result yet. The required real-phone runtime gate has not been passed.
+This project is planned as an offline-first Android travel guide for Kullu-Manali, Shimla and Rishikesh. The current Android app has an in-app model-download setup, Material 3 five-screen alpha interface, language and appearance settings, a dialer shortcut and local anonymous feedback counts; chat can only return fixed safety-first refusals. A developer-only benchmark remains available in debug builds. There is no published model configuration, verified region pack or field-test result yet; the existing prerelease APK is a debug-only interface preview. The required real-phone runtime gate has not been passed.
 
 ## The terms used here
 
@@ -60,7 +60,7 @@ py -3 -m unittest discover -s tests -p 'test_*.py' -v
 
 The checker prints one `OK` or `MISSING` line for Python, Git, JDK 17, Android Studio, Android SDK and NDK. Once all are installed and detected, expect `Result: all Phase 0 tool checks passed.` and exit code 0. A missing check returns exit code 1; follow the installation steps and run it again. It checks presence and reported Java versions, not whether an Android project can build.
 
-The Python unit tests should end with `Ran 36 tests` and `OK`; their runtime varies. If Studio or the SDK is installed in a nonstandard location, pass the paths printed by Studio (substitute your real paths and keep the quotes):
+The Python unit tests should end with `OK`; their runtime varies. If Studio or the SDK is installed in a nonstandard location, pass the paths printed by Studio (substitute your real paths and keep the quotes):
 
 ```sh
 python3 tests/check_setup.py --studio-path "/path/to/android-studio" --sdk-path "/path/to/Android/Sdk"
@@ -72,15 +72,33 @@ On Windows use the same arguments with `py -3 tests/check_setup.py` and Windows 
 
 - `docs/`: original MVP Spec, PRD and SRS PDFs, plus the decision log and initially empty tracking files.
 - `data/raw/`, `data/scripts/`, `data/safety_notes/`, `data/packs/`: ignored source data, preparatory import/build scripts, future reviewed safety notes and SQLite packs. See `docs/DATA_PACKS.md`.
-- `training/`, `training/eval/`: provisional draft/review tools, a Colab QLoRA notebook and held-out evaluation tooling. See `docs/TRAINING_DATA.md` and `docs/EVALUATION.md`.
-- `android/`: the benchmark app and JNI runtime; retrieval, routing, live-data, pack and map modules are placeholders.
+- `training/`, `training/eval/`: optional legacy draft and held-out evaluation helpers; model training is handled externally. No training notebook or cloud bundle is part of the app workflow. See `docs/TRAINING_DATA.md` and `docs/EVALUATION.md`.
+- `android/`: the app, model download worker, conservative fallback router and JNI benchmark runtime; retrieval, live-data, pack and map modules are placeholders. See `docs/ARCHITECTURE.md`.
 - `tests/`: the setup checker and host-side structural tests. The benchmark also has Kotlin unit tests under `android/app/src/test/`.
 
 Empty folders contain `.gitkeep` markers so Git can track them. Downloaded raw data, generated packs, model files, build outputs, local configuration and common key files are ignored; check `git status` before any commit and never commit credentials. `local.properties` is local-only, not encrypted.
 
 The original PDFs in `docs/` are the requirements source of truth. `docs/DECISIONS.md` records the user's resolution of the unsafe illustrative training example; `TO_VERIFY.md` and `LICENCES.md` record outstanding verification and initial licence information; `BACKLOG.md` is currently empty. Base-model licence compatibility and travel-data attribution are not yet verified.
 
-## Build and test the Phase 1 benchmark
+## Configure the in-app model download
+
+The starting screen downloads directly within the app. It does not open a browser. It remains disabled until you publish a compatible model and configure its immutable file URL, SHA-256 and size. The app uses Android WorkManager to keep a user-started download running and installs it only after size, GGUF header and SHA-256 checks. A checksum proves the file matches your supplied metadata, not that its content, licence or behavior is safe. Interrupted downloads attempt HTTP range resume where supported; this has not been tested on a device.
+
+1. Publish a **public** model file in your Hugging Face repository and note the 40-character commit hash, the file's lowercase SHA-256 and its size in bytes. No access token is included in the app. Gated/private models are not supported.
+2. In `android/local.properties`, keep the existing `sdk.dir` line and add the following **after replacing every example value with your own**:
+
+   ```properties
+   model.url=https://huggingface.co/OWNER/REPOSITORY/resolve/COMMIT_HASH/model.gguf
+   model.sha256=YOUR_64_CHARACTER_LOWERCASE_SHA256
+   model.sizeBytes=YOUR_FILE_SIZE_IN_BYTES
+   ```
+
+   The URL must be HTTPS on `huggingface.co`, use a 40-character lowercase commit hash rather than `main`, have a `.gguf` path and contain no token or query. Size must be 1–800,000,000 bytes. Download redirects are followed internally only to trusted Hugging Face HTTPS domains; the UI never redirects users to a website. `local.properties` is ignored by Git. The model URL, checksum and size are compiled into the APK and are **public**, so never put credentials in them.
+3. Run the Android build commands below. With correct metadata and a network connection, tap **Download model** on the first screen; the app requests notification permission on Android 13+, displays progress and checks the file before showing it as installed. The download may continue even if notifications are denied; its notification may not be visible in the notification drawer. Without metadata, it displays an explicit not-configured message. Without network or space, it reports a failure and allows retry. These are intended behaviors, not device-tested results.
+
+The downloaded file is not yet connected to chat. An opt-in online OpenFreeMap preview and locally saved user pins are available on the current branch; the older alpha release does not include them. Offline maps, region pack installation, real retrieval, model streaming, location and live weather are still unimplemented. See `docs/ARCHITECTURE.md` for current boundaries and remaining work, and `docs/LLM_DEPLOYMENT.md` for model configuration and the disabled inference pipeline.
+
+## Build the app and test the Phase 1 benchmark
 
 **Gradle** is Android's build system; the included Gradle wrapper downloads the pinned Gradle version automatically, so you do not need to install Gradle separately. **JNI** is the bridge between Kotlin and the native llama.cpp code. The first build needs internet to download build dependencies and a verified, pinned llama.cpp source archive; inference itself is offline.
 
@@ -101,14 +119,18 @@ The original PDFs in `docs/` are the requirements source of truth. `docs/DECISIO
    cd ..
    ```
 
-   If successful, expect `BUILD SUCCESSFUL` and `android/app/build/outputs/apk/debug/app-debug.apk`. This command downloads build tools and libraries on the first run and may take a long time. **It has not succeeded in our environment** because the Android/JDK tools and access to Google Maven are unavailable; the expected output is not a claim that an Android build has been tested.
+   If successful, expect `BUILD SUCCESSFUL` and `android/app/build/outputs/apk/debug/app-debug.apk`. This command downloads build tools and libraries on the first run and may take a long time. This command could not run in the local sandbox because its Android build dependencies are unavailable. GitHub Actions successfully ran it for alpha commit `468cfbb`; this does not verify installation or behavior on a phone.
 3. Get the candidate 4-bit file `gemma-3-1b-it-qat-Q4_0.gguf` from <https://huggingface.co/ggml-org/gemma-3-1b-it-qat-GGUF>. Read and comply with the repository and [Gemma terms](https://ai.google.dev/gemma/terms) before using it. Download the file to the phone using the phone browser or transfer it with a USB file transfer. Check that it is at most 800,000,000 bytes; do not commit it to Git. Model provenance, integrity and permission to distribute it remain to be verified before release.
 4. On a real arm64 phone with 6 GB RAM and Android 10 or later, enable Developer Options and USB debugging using <https://developer.android.com/studio/debug/dev-options>. In Android Studio choose **Open**, select the repository's `android` folder, wait for Gradle sync, connect the phone, select it in the device selector, and click **Run**. Confirm the USB debugging prompt on the phone if shown. Alternatively install the debug APK using the SDK Platform-Tools after configuring `adb` on your PATH.
-5. Open **Model runtime benchmark**, tap **Choose GGUF model and run**, and select the downloaded file. Allow enough free space for a second temporary copy (about 800 MB) plus the app and model. Expect generated text about the sky followed by first-token time, tokens per second, token count and sampled PSS. This output is **not travel advice**. Turn on airplane mode after installation and model transfer if checking that the benchmark itself is offline.
+5. Open the app, tap **Explore for now**, open **Settings** and **Open developer benchmark**, then tap **Choose GGUF model and run**, and select the downloaded file. Allow enough free space for a second temporary copy (about 800 MB) plus the app and model. Expect generated text about the sky followed by first-token time, tokens per second, token count and sampled PSS. This output is **not travel advice**. Turn on airplane mode after installation and model transfer if checking that the benchmark itself is offline.
 6. Record the phone model, Android version, installed RAM, exact model file and size, response, first-token time, throughput and PSS in `docs/RUNTIME_DECISION.md`. Use an independent stopwatch or profiler to check when the first token actually appears on screen; the app's native timer excludes loading, copying and UI rendering. A sampled PSS maximum can miss brief peaks, so verify memory with a device profiler. Targets are under 3 seconds to first token, at least 8 tokens/s and less than 2.5 GB while generating. Do not mark the gate passed from unmeasured or simulated results.
 
 If the app shows a failure, check model format and size, free storage, the arm64 device and the Gradle/Android Studio output. A failure is not a model performance result. The benchmark deletes its temporary private model copy after a run; the original file you selected remains on the phone.
 
 ## Phase status
 
-Phase 0 has not been checked on the owner's machine. Phase 1's JNI code has linked on a Linux x86-64 host, but the Android build, Kotlin tests, actual model inference and phone measurements remain unverified. See `docs/RUNTIME_DECISION.md` for the exact gate and limitations. A real 6 GB phone test is required before the runtime can be accepted. Preparatory data-pack tools exist, but there are no verified real inputs or completed region packs; see `docs/DATA_PACKS.md`. Provisional training and evaluation tools have been added, but no real training examples, model, held-out questions or scores have been generated or reviewed. No model or dataset has been committed.
+Phase 0 has not been checked on the owner's machine. The Android debug APK and Kotlin unit tests built successfully on GitHub Actions for alpha commit `468cfbb`; actual model inference, installation and phone measurements remain unverified. See `docs/RUNTIME_DECISION.md` for the exact gate and limitations. A real 6 GB phone test is required before the runtime can be accepted. Preparatory data-pack tools exist, but there are no verified real inputs or completed region packs; see `docs/DATA_PACKS.md`. Model training is now external. Optional legacy training/evaluation helpers remain, but no real training examples, model, held-out questions or scores have been generated or reviewed here. No model or dataset has been committed. The GitHub Actions alpha workflow builds a debug-signed test APK only if the Android build and tests succeed; that APK is not a production-signed release.
+
+## Alpha preview
+
+[Download the debug-only alpha prerelease](https://github.com/Sarthak-Dhiman151/GhumiGhumi/releases/tag/v0.3.0-alpha.1). It is an interface preview, **not** a working offline guide. Read the release notes before installing; never rely on it for travel or emergencies.

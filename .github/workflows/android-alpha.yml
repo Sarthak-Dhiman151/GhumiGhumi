@@ -1,0 +1,84 @@
+name: Android alpha build
+
+on:
+  push:
+    branches: ['arena/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install Android SDK components
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+      - name: Run host tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Check model metadata build gate with synthetic values
+        working-directory: android
+        run: |
+          if GHUMI_MODEL_URL='https://invalid.example/model.gguf' GHUMI_MODEL_SHA256='' GHUMI_MODEL_SIZE_BYTES='' ./gradlew --no-daemon help --quiet >/dev/null 2>&1; then
+            echo '::error::Invalid model metadata was accepted'
+            exit 1
+          fi
+          GHUMI_MODEL_URL="https://huggingface.co/fixture/model/resolve/$(printf 'a%.0s' {1..40})/model.gguf" \
+          GHUMI_MODEL_SHA256="$(printf 'b%.0s' {1..64})" GHUMI_MODEL_SIZE_BYTES=100 \
+            ./gradlew --no-daemon help --quiet
+      - name: Run Kotlin tests and build debug alpha
+        working-directory: android
+        env:
+          GHUMI_MODEL_URL: ${{ vars.GHUMI_MODEL_URL }}
+          GHUMI_MODEL_SHA256: ${{ vars.GHUMI_MODEL_SHA256 }}
+          GHUMI_MODEL_SIZE_BYTES: ${{ vars.GHUMI_MODEL_SIZE_BYTES }}
+        run: |
+          if ! ./gradlew --no-daemon --console=plain :llm:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug > /tmp/alpha-build.log 2>&1; then
+            cat /tmp/alpha-build.log
+            python3 -c 'import pathlib; s=pathlib.Path("/tmp/alpha-build.log").read_text(errors="replace"); lines=[x for x in s.splitlines() if x.startswith(("e: ", "* ")) or " error:" in x or "failed" in x.lower() or "Could not" in x]; print("::error::" + "%0A".join(lines[-40:])[:12000])'
+            exit 1
+          fi
+          cat /tmp/alpha-build.log
+      - name: Record APK checksum
+        working-directory: android/app/build/outputs/apk/debug
+        run: sha256sum app-debug.apk > app-debug.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghumighumi-alpha-debug
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-alpha:
+    # A deliberately requested one-time alpha publication, never a general push-to-release rule.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/fe06240b-ghumighumi' && contains(github.event.head_commit.message, '[publish-alpha-0.3.0-alpha.1]')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghumighumi-alpha-debug
+          path: alpha
+      - name: Publish debug-only alpha prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.3.0-alpha.1 alpha/app-debug.apk alpha/app-debug.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'GhumiGhumi 0.3.0-alpha.1 — interface preview' \
+            --notes-file docs/ALPHA_RELEASE_NOTES.md

@@ -1,4 +1,4 @@
-// Pin the Android and Kotlin build plugins for the benchmark.
+// Pin the Android and Kotlin build plugins for the app.
 plugins {
     id("com.android.application") version "8.7.3" apply false
     id("com.android.library") version "8.7.3" apply false

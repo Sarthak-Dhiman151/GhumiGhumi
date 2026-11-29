@@ -1,5 +1,5 @@
 // Copy the selected model locally and run inference in a foreground service.
-package org.ghumighumi.benchmark
+package org.ghumighumi.app
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

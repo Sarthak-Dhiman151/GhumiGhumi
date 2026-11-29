@@ -1,5 +1,5 @@
 // Validate native benchmark output and calculate post-first-token throughput.
-package org.ghumighumi.benchmark
+package org.ghumighumi.app
 
 internal fun parseBenchmark(output: String, peakPssKb: Long): Result {
     val parts = output.split('\n', limit = 2)

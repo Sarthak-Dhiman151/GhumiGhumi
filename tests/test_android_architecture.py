@@ -1,0 +1,73 @@
+"""Structural checks only; these do not execute Android, WorkManager or a download."""
+from pathlib import Path
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+JAVA = ROOT / 'android/app/src/main/java/org/ghumighumi/app'
+
+
+class AndroidArchitectureTest(unittest.TestCase):
+    def test_download_requires_immutable_metadata_and_checks_integrity(self) -> None:
+        config = (JAVA / 'ModelConfig.kt').read_text()
+        worker = (JAVA / 'ModelDownloadWorker.kt').read_text()
+        self.assertIn('uri.host == "huggingface.co"', config)
+        self.assertIn('[0-9a-f]{40}', config)
+        self.assertIn('[0-9a-f]{64}', config)
+        self.assertIn('800_000_000L', config)
+        self.assertIn('MessageDigest.getInstance("SHA-256")', worker)
+        self.assertIn('Content-Range', worker)
+        self.assertIn('partial.renameTo(final)', worker)
+        self.assertIn('setForeground(foregroundInfo())', worker)
+
+    def test_chat_fallback_does_not_call_a_model_or_network(self) -> None:
+        for name in ('ChatScreen.kt', 'ChatRouter.kt'):
+            text = (JAVA / name).read_text()
+            self.assertNotIn('NativeRunner', text)
+            self.assertNotIn('HttpURLConnection', text)
+        router = (JAVA / 'ChatRouter.kt').read_text()
+        self.assertLess(router.index('emergency.any(text::contains)'), router.index('live.any(text::contains)'))
+
+    def test_online_map_is_explicitly_opt_in_and_has_lifecycle_cleanup(self) -> None:
+        source = (JAVA / 'MapScreen.kt').read_text()
+        self.assertIn('var online by remember { mutableStateOf(false) }', source)
+        self.assertIn('https://tiles.openfreemap.org/styles/liberty', source)
+        self.assertIn('if (!online)', source)
+        self.assertIn('onClick = { online = false;', source)
+        self.assertIn('mapView.onDestroy()', source)
+        self.assertNotIn('lastLocation', source)
+        self.assertNotIn('requestLocationUpdates', source)
+
+    def test_saved_pins_remain_local_and_are_user_added(self) -> None:
+        store = (JAVA / 'SavedPins.kt').read_text()
+        self.assertIn('getSharedPreferences("saved_map_pins"', store)
+        self.assertIn('latitude.isFinite()', store)
+        self.assertIn('MAX_PINS = 100', store)
+        self.assertNotIn('HttpURLConnection', store)
+
+    def test_experimental_inference_is_unexported_and_safety_gate_closed(self) -> None:
+        policy = (JAVA / 'InferencePolicy.kt').read_text()
+        service = (JAVA / 'InferenceService.kt').read_text()
+        self.assertIn('const val TRAVEL_GENERATION_ENABLED = false', policy)
+        self.assertIn('NoEvidence', policy)
+        self.assertIn('on-device inference', (ROOT / 'android/app/src/main/AndroidManifest.xml').read_text())
+        self.assertIn('Raw output is deliberately discarded', service)
+        self.assertNotIn('HttpURLConnection', service)
+        root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
+        attr = '{http://schemas.android.com/apk/res/android}'
+        service_element = next(s for s in root.find('application').findall('service')
+                               if s.attrib.get(attr + 'name') == '.InferenceService')
+        self.assertEqual(service_element.attrib[attr + 'exported'], 'false')
+
+    def test_manifest_declares_download_foreground_service(self) -> None:
+        root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
+        attr = '{http://schemas.android.com/apk/res/android}'
+        permissions = {p.attrib[attr + 'name'] for p in root.findall('uses-permission')}
+        self.assertIn('android.permission.FOREGROUND_SERVICE_DATA_SYNC', permissions)
+        services = root.find('application').findall('service')
+        self.assertTrue(any(s.attrib.get(attr + 'name') == 'androidx.work.impl.foreground.SystemForegroundService'
+                            and s.attrib.get(attr + 'foregroundServiceType') == 'dataSync' for s in services))
+
+
+if __name__ == '__main__':
+    unittest.main()

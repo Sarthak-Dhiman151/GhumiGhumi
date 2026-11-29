@@ -13,6 +13,13 @@
 - Satisfy the spec's larger-model draft-generation step with consent, then validate every added fact against its source; deterministic templates alone are repetitive and not the specified final approach.
 - Confirm the tool-call JSON schema with app integration, tokenize examples with the selected model and enforce the 1,024/120 token limits before training.
 - Confirm no training safety note presents live weather, road status, hours, prices or current permit rules as static offline facts; a cleaner pass does not prove semantic safety.
-- Run the Colab notebook with real reviewed inputs on an available free GPU, confirm package compatibility and Q4_0 export, and independently verify the exported model's size, quantization and licence. No training or export has been run.
 - Review a real 150-question held-out set for source truth and semantic independence, then capture and human-score actual model responses. No evaluation results exist yet.
-- Validate the local llama-cpp-python evaluation adapter and its chat template against the selected GGUF and the Android llama.cpp runtime; the desktop adapter is not an on-phone performance test.
+
+- Configure the published public Hugging Face model URL, exact byte size and SHA-256; verify model licence and release provenance. Test the in-app download, HTTPS redirects, interrupted resume, low storage, bad checksums and notifications on real Android devices.
+- The new chat is a fixed-response safety-first fallback, not a model or retrieval implementation; keyword coverage, multilingual matching, router correctness and emergency behavior require independent testing.
+- Test alpha UI and accessibility on real Android phones, including language changes and persistence, light/dark appearance, emergency dialer, feedback and screen sizes. GitHub debug APKs are for testing only.
+- Test the opt-in OpenFreeMap map on real Android devices: rendering, gestures, lifecycle/recreation, error/retry, attribution, and no requests before opt-in or after exit. Check provider terms and dependencies before publishing. The online preview is not an offline map.
+- Implement and test offline region tiles, MapLibre location dot and compliant pack downloads. Test locally saved pins, including storage failures, across app restarts and device versions. Do not prefetch OpenFreeMap tiles without enforcing its current per-download limits and User-Agent requirements.
+- Test the experimental JNI session with the actual trained GGUF, embedded template, multilingual UTF-8 streaming, token counting, cancellation during model loading/prefill/decoding, lifecycle and memory on real arm64 phones. The application safety gate is intentionally closed and no real inference has been performed.
+- Implement actual trusted pack retrieval, independent evidence provenance, output checks and model evaluation before connecting inference to the UI; prompt instructions and a review boolean do not establish safety.
+- Test model metadata supplied through GitHub Actions with the actual public Hugging Face URL, size and SHA-256; verify provider access, terms, device downloads and production signing.
