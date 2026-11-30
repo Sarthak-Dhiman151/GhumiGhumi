@@ -63,7 +63,7 @@ jobs:
 
   publish-alpha:
     # A deliberately requested one-time alpha publication, never a general push-to-release rule.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/fe06240b-ghumighumi' && contains(github.event.head_commit.message, '[publish-alpha-0.3.0-alpha.2]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/fe06240b-ghumighumi' && contains(github.event.head_commit.message, '[publish-alpha-0.3.0-alpha.3]')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -78,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.0-alpha.2 alpha/app-debug.apk alpha/app-debug.apk.sha256 \
+          gh release create v0.3.0-alpha.3 alpha/app-debug.apk alpha/app-debug.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title 'GhumiGhumi 0.3.0-alpha.2 — map and backend preview' \
-            --notes-file docs/ALPHA_02_RELEASE_NOTES.md
+            --title 'GhumiGhumi 0.3.0-alpha.3 — Material UI and voice preview' \
+            --notes-file docs/ALPHA_03_RELEASE_NOTES.md
