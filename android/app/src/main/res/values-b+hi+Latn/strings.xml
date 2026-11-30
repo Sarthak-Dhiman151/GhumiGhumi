@@ -113,4 +113,7 @@
     <string name="voice_finished">Voice session khatam hua. Dobara shuru karne ke liye start karein.</string>
     <string name="voice_start">Voice preview shuru karein</string>
     <string name="voice_stop">Voice band karein</string>
+    <string name="hero_eyebrow">AAPKA TRAVEL SAATHI</string>
+    <string name="hero_regions">Kullu–Manali  ·  Shimla  ·  Rishikesh</string>
+    <string name="brand_subtitle">Ek offline-first guide</string>
 </resources>

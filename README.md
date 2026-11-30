@@ -70,7 +70,7 @@ On Windows use the same arguments with `py -3 tests/check_setup.py` and Windows 
 
 ## Project folders
 
-- `docs/`: original MVP Spec, PRD and SRS PDFs, plus the decision log and initially empty tracking files.
+- `docs/`: original MVP Spec, PRD and SRS PDFs, decision log and verification documents. See `docs/RELEASE_ROADMAP.md` for the remaining work and release gates.
 - `data/raw/`, `data/scripts/`, `data/safety_notes/`, `data/packs/`: ignored source data, preparatory import/build scripts, future reviewed safety notes and SQLite packs. See `docs/DATA_PACKS.md`.
 - `training/eval/` and `training/data_sources.py`: optional held-out evaluation helpers, retained for the safety release gate. Training and its data are external; the old draft generator and its templates have been removed. See `docs/EVALUATION.md`.
 - `android/`: the app, model download worker, conservative fallback router and JNI benchmark runtime; retrieval, live-data, pack and map modules are placeholders. See `docs/ARCHITECTURE.md`.

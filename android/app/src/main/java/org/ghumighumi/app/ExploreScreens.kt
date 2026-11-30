@@ -19,6 +19,8 @@ internal fun NearbyScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionTitle(stringResource(R.string.nav_nearby), stringResource(R.string.nearby_subtitle))
         GuideArtwork()
+        Text(stringResource(R.string.illustration_note), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         InfoCard(Icons.Default.Place, stringResource(R.string.no_places_title), stringResource(R.string.nearby_unavailable))
     }
 }
@@ -46,7 +48,7 @@ internal fun SettingsScreen(language: String, theme: String, onLanguage: (String
                             onModel: () -> Unit, onBenchmark: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionTitle(stringResource(R.string.nav_settings), stringResource(R.string.settings_subtitle))
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
                 listOf("system" to R.string.option_system, "en" to R.string.option_english, "hi" to R.string.option_hindi, "hi-Latn" to R.string.option_hinglish).forEach { (value, title) ->
@@ -70,7 +72,7 @@ internal fun SettingsScreen(language: String, theme: String, onLanguage: (String
         })
         InfoCard(Icons.Default.Layers, stringResource(R.string.packs_title), stringResource(R.string.packs_description))
         listOf(R.string.region_kullu, R.string.region_shimla, R.string.region_rishikesh).forEach { region ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(region), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.not_available), style = MaterialTheme.typography.bodyMedium)

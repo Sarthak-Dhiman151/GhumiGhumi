@@ -18,6 +18,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,33 +75,72 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
         val screens = listOf(Destination(R.string.nav_chat, Icons.Default.Chat), Destination(R.string.nav_nearby, Icons.Default.Place),
             Destination(R.string.nav_map, Icons.Default.Map), Destination(R.string.nav_safety, Icons.Default.Security),
             Destination(R.string.nav_settings, Icons.Default.Settings))
-        Scaffold(
-            topBar = { Surface(color = MaterialTheme.colorScheme.background) {
-                Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.alpha_badge), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val useRail = maxWidth >= 600.dp
+            Scaffold(
+                topBar = { GuideTopBar() },
+                bottomBar = {
+                    if (!useRail) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                        screens.forEachIndexed { index, destination ->
+                            NavigationBarItem(selected = selected == index, onClick = { selected = index },
+                                icon = { Icon(destination.icon, contentDescription = null) },
+                                label = { Text(stringResource(destination.title), maxLines = 1) },
+                                alwaysShowLabel = false)
+                        }
+                    }
                 }
-            } },
-            bottomBar = { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                screens.forEachIndexed { index, destination ->
-                    NavigationBarItem(selected = selected == index, onClick = { selected = index },
-                        icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(stringResource(destination.title), maxLines = 1) }, alwaysShowLabel = true)
+            ) { padding ->
+                Row(Modifier.fillMaxSize().padding(padding)) {
+                    if (useRail) NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                        screens.forEachIndexed { index, destination ->
+                            NavigationRailItem(selected = selected == index, onClick = { selected = index },
+                                icon = { Icon(destination.icon, contentDescription = null) },
+                                label = { Text(stringResource(destination.title), maxLines = 1) })
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.widthIn(max = 840.dp).fillMaxWidth().fillMaxHeight()) {
+                            when (selected) {
+                                0 -> ChatScreen()
+                                1 -> NearbyScreen()
+                                2 -> MapScreen()
+                                3 -> SafetyScreen()
+                                4 -> SettingsScreen(GuidePreferences.language(context), theme,
+                                    onLanguage = onLanguage,
+                                    onTheme = { theme = it; onTheme(it) },
+                                    onModel = { showSetup = true }, onBenchmark = { showBenchmark = true })
+                            }
+                        }
+                    }
                 }
-            } }
-        ) { padding ->
-            Box(Modifier.fillMaxSize().padding(padding)) {
-                when (selected) {
-                    0 -> ChatScreen()
-                    1 -> NearbyScreen()
-                    2 -> MapScreen()
-                    3 -> SafetyScreen()
-                    4 -> SettingsScreen(GuidePreferences.language(context), theme,
-                        onLanguage = onLanguage,
-                        onTheme = { theme = it; onTheme(it) },
-                        onModel = { showSetup = true }, onBenchmark = { showBenchmark = true })
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuideTopBar() {
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary) {
+                    Icon(Icons.Default.Explore, contentDescription = null, modifier = Modifier.padding(10.dp))
                 }
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.brand_subtitle), style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
+                Text(stringResource(R.string.alpha_badge), Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -113,8 +155,10 @@ private fun ModelSetupScreen(config: ModelConfig, work: WorkInfo?, installed: Bo
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        GuideTopBar()
         GuideArtwork()
+        Text(stringResource(R.string.illustration_note), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.model_intro), style = MaterialTheme.typography.bodyMedium)
         if (!config.isValid()) {

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -41,12 +42,14 @@ internal fun MapScreen() {
         Text(stringResource(R.string.map_offline_unavailable), style = MaterialTheme.typography.bodyMedium)
         if (!online) {
             GuideArtwork()
+            Text(stringResource(R.string.illustration_note), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             InfoCard(Icons.Default.Map, stringResource(R.string.online_map_title), stringResource(R.string.online_map_privacy), action = {
                 Button(onClick = { status = MapStatus.LOADING; online = true }) { Text(stringResource(R.string.open_online_map)) }
             })
         } else {
             key(attempt) {
-                OnlineMap(Modifier.fillMaxWidth().height(420.dp), pins = pins.getOrDefault(emptyList()),
+                OnlineMap(Modifier.fillMaxWidth().height(420.dp).clip(MaterialTheme.shapes.large), pins = pins.getOrDefault(emptyList()),
                     onPicked = { selected = it; pinName = "" },
                     onLoaded = { status = MapStatus.READY }, onError = { status = MapStatus.FAILED })
             }

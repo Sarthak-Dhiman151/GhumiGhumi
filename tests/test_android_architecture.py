@@ -38,6 +38,17 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertNotIn('lastLocation', source)
         self.assertNotIn('requestLocationUpdates', source)
 
+    def test_ui_keeps_adaptive_navigation_and_truthful_preview_states(self) -> None:
+        main = (JAVA / 'MainActivity.kt').read_text()
+        chat = (JAVA / 'ChatScreen.kt').read_text()
+        self.assertIn('NavigationBar(', main)
+        self.assertIn('NavigationRail(', main)
+        self.assertIn('maxWidth >= 600.dp', main)
+        self.assertIn('R.string.chat_unavailable', chat)
+        self.assertIn('R.string.source_local_checks', chat)
+        self.assertIn('VoiceControls(model)', chat)
+        self.assertIn('Intent.ACTION_DIAL', chat)
+
     def test_saved_pins_remain_local_and_are_user_added(self) -> None:
         store = (JAVA / 'SavedPins.kt').read_text()
         self.assertIn('getSharedPreferences("saved_map_pins"', store)
