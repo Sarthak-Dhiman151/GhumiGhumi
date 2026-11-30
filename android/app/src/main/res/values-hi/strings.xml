@@ -113,4 +113,7 @@
     <string name="voice_finished">आवाज़ सत्र समाप्त हुआ। फिर शुरू करने के लिए बटन दबाएँ।</string>
     <string name="voice_start">आवाज़ पूर्वावलोकन शुरू करें</string>
     <string name="voice_stop">आवाज़ बंद करें</string>
+    <string name="hero_eyebrow">आपका यात्रा साथी</string>
+    <string name="hero_regions">कुल्लू–मनाली  ·  शिमला  ·  ऋषिकेश</string>
+    <string name="brand_subtitle">ऑफ़लाइन-फ़र्स्ट गाइड</string>
 </resources>

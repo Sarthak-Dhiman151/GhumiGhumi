@@ -28,17 +28,21 @@ internal fun ChatScreen(model: ChatViewModel = viewModel()) {
     LaunchedEffect(turns.size) { if (turns.isNotEmpty()) scroll.animateScrollTo(scroll.maxValue) }
     Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionTitle(stringResource(R.string.chat_title), stringResource(R.string.chat_subtitle))
-        GuideArtwork()
+        JourneyHero()
         InfoCard(Icons.Default.AutoAwesome, stringResource(R.string.chat_welcome), stringResource(R.string.chat_unavailable))
         turns.forEach { turn ->
             Surface(modifier = Modifier.fillMaxWidth(.9f).align(Alignment.End), shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.primaryContainer) {
                 Text(turn.question, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
             }
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AssistChip(onClick = {}, enabled = false, label = { Text(stringResource(R.string.source_local_checks)) })
+                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
+                        Text(stringResource(R.string.source_local_checks), Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelMedium)
+                    }
                     val answer = when (turn.decision) {
                         ChatRouter.Decision.EMERGENCY -> R.string.emergency_call
                         ChatRouter.Decision.CHECK_ONLINE -> R.string.check_online
@@ -65,12 +69,18 @@ internal fun ChatScreen(model: ChatViewModel = viewModel()) {
             }
         }
         VoiceControls(model)
-        OutlinedTextField(value = question, onValueChange = { question = it.take(2000) },
-            label = { Text(stringResource(R.string.chat_question)) },
-            modifier = Modifier.fillMaxWidth(), maxLines = 4)
-        Button(onClick = { model.send(question); question = "" }, enabled = question.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.Send, contentDescription = null)
-            Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.chat_send))
+        Card(shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.chat_question), style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(value = question, onValueChange = { question = it.take(2000) },
+                    label = { Text(stringResource(R.string.chat_question)) },
+                    modifier = Modifier.fillMaxWidth(), maxLines = 4, shape = MaterialTheme.shapes.medium)
+                Button(onClick = { model.send(question); question = "" }, enabled = question.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Send, contentDescription = null)
+                    Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.chat_send))
+                }
+            }
         }
         Spacer(Modifier.height(8.dp))
     }

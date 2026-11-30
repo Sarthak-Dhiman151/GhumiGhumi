@@ -113,4 +113,7 @@
     <string name="voice_finished">Voice session ended. Tap start to begin again.</string>
     <string name="voice_start">Start voice preview</string>
     <string name="voice_stop">Stop voice</string>
+    <string name="hero_eyebrow">YOUR TRAVEL COMPANION</string>
+    <string name="hero_regions">Kullu–Manali  ·  Shimla  ·  Rishikesh</string>
+    <string name="brand_subtitle">An offline-first guide</string>
 </resources>
