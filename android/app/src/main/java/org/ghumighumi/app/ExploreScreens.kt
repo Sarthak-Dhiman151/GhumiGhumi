@@ -49,7 +49,7 @@ internal fun SafetyScreen() {
 
 @Composable
 internal fun SettingsScreen(language: String, theme: String, onLanguage: (String) -> Unit, onTheme: (String) -> Unit,
-                            onModel: () -> Unit, onBenchmark: () -> Unit) {
+                            onBenchmark: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)) {
@@ -65,7 +65,7 @@ internal fun SettingsScreen(language: String, theme: String, onLanguage: (String
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (tab) {
                 0 -> {
-                    ModelSettingsCard(onSetup = onModel)
+                    ModelSettingsCard()
                     VoiceSetupCard()
                     InfoCard(Icons.Default.Layers, stringResource(R.string.packs_title), stringResource(R.string.packs_description))
                     listOf(R.string.region_kullu, R.string.region_shimla, R.string.region_rishikesh).forEach { region ->

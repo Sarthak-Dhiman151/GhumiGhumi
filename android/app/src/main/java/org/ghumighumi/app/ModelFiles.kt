@@ -41,7 +41,7 @@ internal object ModelFiles {
 
     /** Only the configured files may be removed; never touch pins, packs or other model versions. */
     fun remove(dir: File, config: ModelConfig, generationEnabled: Boolean): Boolean {
-        if (!config.isValid() || generationEnabled) return false
+        if (!config.isValid(ModelCatalog.MAX_SIZE) || generationEnabled) return false
         return listOf(installed(dir, config), partial(dir, config)).all { !it.exists() || it.delete() }
     }
 }

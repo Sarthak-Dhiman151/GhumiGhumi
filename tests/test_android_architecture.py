@@ -15,6 +15,10 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('[0-9a-f]{40}', config)
         self.assertIn('[0-9a-f]{64}', config)
         self.assertIn('800_000_000L', config)
+        catalog = (JAVA / 'ModelCatalog.kt').read_text()
+        self.assertIn('1_117_320_512L', catalog)
+        self.assertIn('ModelCatalog.find(id)', worker)
+        self.assertIn('ModelCatalog.VERIFY_ONLY', worker)
         self.assertIn('MessageDigest.getInstance("SHA-256")', worker)
         self.assertIn('Content-Range', worker)
         self.assertIn('partial.renameTo(final)', worker)
@@ -64,7 +68,11 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('ModelFiles.mutex.withLock', removal)
         self.assertIn('generationEnabled) return false', files)
         self.assertIn('model_present_unverified', settings)
-        self.assertIn('R.string.model_repair', main)
+        self.assertIn('R.string.model_repair', settings)
+        self.assertIn('ModelSettingsCard()', main)
+        self.assertIn('ModelSettingsCard()', screen)
+        self.assertIn('verifyOnly = true', settings)
+        self.assertIn('ModelProbeService', settings)
         self.assertNotIn('NativeRunner', settings)
         for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
             strings = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
@@ -72,6 +80,21 @@ class AndroidArchitectureTest(unittest.TestCase):
             for name in ('settings_models_tab', 'settings_app_tab', 'settings_info_tab',
                          'model_gate_detail', 'model_verify', 'model_remove', 'model_repair'):
                 self.assertIn(name, names)
+
+    def test_catalog_probe_cannot_receive_or_show_user_questions(self) -> None:
+        probe = (JAVA / 'ModelProbeService.kt').read_text()
+        self.assertIn('ModelFiles.mutex.withLock', probe)
+        self.assertIn('ModelFiles.verify(', probe)
+        self.assertIn('LocalSession.open(', probe)
+        self.assertIn('Say hello in one sentence', probe)
+        self.assertNotIn('getStringExtra("prompt")', probe)
+        self.assertNotIn('bytes.toString(', probe)
+        self.assertIn('session?.cancel()', probe)
+        manifest = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
+        attr = '{http://schemas.android.com/apk/res/android}'
+        service = next(s for s in manifest.find('application').findall('service')
+                       if s.attrib.get(attr + 'name') == '.ModelProbeService')
+        self.assertEqual(service.attrib[attr + 'exported'], 'false')
 
     def test_saved_pins_remain_local_and_are_user_added(self) -> None:
         store = (JAVA / 'SavedPins.kt').read_text()

@@ -1,14 +1,9 @@
 package org.ghumighumi.app
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,8 +20,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.work.*
-import java.io.File
 
 
 class MainActivity : ComponentActivity() {
@@ -48,24 +41,13 @@ private data class Destination(val title: Int, val icon: ImageVector)
 @Composable
 private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
     val context = LocalContext.current
-    val config = remember { ModelConfig.fromBuild() }
-    val workManager = remember { WorkManager.getInstance(context) }
-    val work by remember { workManager.getWorkInfosForUniqueWorkFlow(ModelFiles.WORK) }.collectAsState(initial = emptyList())
-    val currentWork = work.firstOrNull { !it.state.isFinished } ?: work.lastOrNull()
-    val installed = config.isValid() && File(context.filesDir, "models/${config.sha256}.gguf").let {
-        it.isFile && it.length() == config.sizeBytes
-    }
     val voiceSetupSeen = remember { context.getSharedPreferences("guide_settings", 0).getBoolean("voice_setup_seen", false) }
-    var showSetup by rememberSaveable { mutableStateOf(!installed || !voiceSetupSeen) }
+    var showSetup by rememberSaveable { mutableStateOf(!voiceSetupSeen) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var showBenchmark by rememberSaveable { mutableStateOf(false) }
     var theme by remember { mutableStateOf(GuidePreferences.theme(context)) }
     if (showSetup) {
-        ModelSetupScreen(config, currentWork, installed, onDownload = {
-            val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
-            workManager.enqueueUniqueWork(ModelFiles.WORK, ExistingWorkPolicy.KEEP, request)
-        }, onCancel = { workManager.cancelUniqueWork(ModelFiles.WORK) }, onContinue = {
+        ModelSetupScreen(onContinue = {
             context.getSharedPreferences("guide_settings", 0).edit().putBoolean("voice_setup_seen", true).apply()
             showSetup = false
         })
@@ -111,7 +93,7 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
                                 4 -> SettingsScreen(GuidePreferences.language(context), theme,
                                     onLanguage = onLanguage,
                                     onTheme = { theme = it; onTheme(it) },
-                                    onModel = { showSetup = true }, onBenchmark = { showBenchmark = true })
+                                    onBenchmark = { showBenchmark = true })
                             }
                         }
                     }
@@ -153,49 +135,16 @@ private fun GuideTopBar(onSettings: (() -> Unit)? = null) {
 }
 
 @Composable
-private fun ModelSetupScreen(config: ModelConfig, work: WorkInfo?, installed: Boolean,
-                             onDownload: () -> Unit, onCancel: () -> Unit, onContinue: () -> Unit) {
-    val context = LocalContext.current
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onDownload() }
-    val requestDownload = {
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else onDownload()
-    }
-    val active = work?.state == WorkInfo.State.RUNNING || work?.state == WorkInfo.State.ENQUEUED || work?.state == WorkInfo.State.BLOCKED
+private fun ModelSetupScreen(onContinue: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Spacer(Modifier.height(16.dp))
         GuideTopBar()
-        GuideArtwork()
-        Text(stringResource(R.string.illustration_note), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.model_intro), style = MaterialTheme.typography.bodyMedium)
+        ModelSettingsCard()
         VoiceSetupCard()
-        if (!config.isValid()) {
-            InfoCard(Icons.Default.Info, stringResource(R.string.setup_not_ready), stringResource(R.string.model_not_configured))
-        } else {
-            Text(stringResource(R.string.model_size, config.sizeBytes / 1_000_000.0), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.model_network), style = MaterialTheme.typography.bodyMedium)
-            if (active && work?.tags?.contains(ModelFiles.REMOVE_TAG) == true) {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(stringResource(R.string.model_removing), style = MaterialTheme.typography.bodyMedium)
-            } else if (active) {
-                val bytes = work?.progress?.getLong("bytes", 0L) ?: 0L
-                LinearProgressIndicator(progress = { (bytes.toFloat() / config.sizeBytes).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-                Text(stringResource(R.string.model_progress, bytes / 1_000_000.0, config.sizeBytes / 1_000_000.0), style = MaterialTheme.typography.bodyMedium)
-                OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.model_cancel_download)) }
-            } else if (installed) {
-                Text(stringResource(R.string.model_installed), style = MaterialTheme.typography.bodyMedium)
-                OutlinedButton(onClick = requestDownload) { Text(stringResource(R.string.model_repair)) }
-            } else {
-                if (work?.state == WorkInfo.State.FAILED) Text(stringResource(R.string.model_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                Button(modifier = Modifier.fillMaxWidth(), onClick = requestDownload) { Text(stringResource(R.string.model_download)) }
-            }
-        }
         OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(if (installed) R.string.continue_app else R.string.skip_setup))
+            Text(stringResource(R.string.continue_app))
         }
         Spacer(Modifier.height(12.dp))
     }

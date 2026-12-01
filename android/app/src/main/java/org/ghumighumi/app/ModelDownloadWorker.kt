@@ -27,16 +27,30 @@ class ModelDownloadWorker(context: Context, params: WorkerParameters) : Coroutin
         ModelFiles.mutex.withLock { downloadModel() }
     }
     private suspend fun downloadModel(): Result {
-        val config = ModelConfig.fromBuild()
-        if (!config.isValid()) return Result.failure()
+        val id = inputData.getString(ModelCatalog.INPUT_ID)
+        // Null supports already-queued work from older versions; arbitrary IDs are rejected.
+        val model = ModelCatalog.find(id)
+        if (id != null && model == null) return Result.failure()
+        val config = model?.config ?: ModelConfig.fromBuild()
+        if (!config.isValid(if (model == null) 800_000_000L else ModelCatalog.MAX_SIZE)) return Result.failure()
+        if (model != null && InferencePolicy.TRAVEL_GENERATION_ENABLED) return Result.failure()
         val dir = File(applicationContext.filesDir, "models")
         if (!dir.isDirectory && !dir.mkdirs()) return Result.failure()
         val final = File(dir, "${config.sha256}.gguf")
         val partial = File(dir, "${config.sha256}.partial")
         return try {
             setForeground(foregroundInfo())
-            if (final.isFile && verified(final, config)) return Result.success()
+            if (final.isFile && verified(final, config)) {
+                coroutineContext.ensureActive()
+                if (model != null) ModelSelection.select(applicationContext, model)
+                return Result.success()
+            }
+            if (inputData.getBoolean(ModelCatalog.VERIFY_ONLY, false)) {
+                if (model != null) ModelSelection.clearIfSelected(applicationContext, model.id)
+                return Result.failure()
+            }
             if (final.exists() && !final.delete()) return Result.failure()
+            if (model != null) ModelSelection.clearIfSelected(applicationContext, model.id)
             if (partial.length() > config.sizeBytes && !partial.delete()) return Result.failure()
             if (dir.usableSpace < config.sizeBytes - partial.length()) return Result.failure()
             download(config, partial)
@@ -44,7 +58,9 @@ class ModelDownloadWorker(context: Context, params: WorkerParameters) : Coroutin
                 partial.delete()
                 return Result.failure()
             }
+            coroutineContext.ensureActive()
             if (!partial.renameTo(final)) return Result.failure()
+            if (model != null) ModelSelection.select(applicationContext, model)
             Result.success()
         } catch (_: SecurityException) {
             Result.failure()
