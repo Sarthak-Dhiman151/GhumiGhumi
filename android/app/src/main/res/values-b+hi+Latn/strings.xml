@@ -102,12 +102,12 @@
     <string name="inference_channel">On-device inference</string>
     <string name="inference_notification">Is device par processing chal rahi hai</string>
     <string name="voice_title">Voice preview</string>
-    <string name="voice_notice">Sirf Hindi voice preview device par downloaded IndicConformer aur Piper files use karta hai; Settings mein Hindi select karein. Experimental chat chalu hone par yeh unverified model responses bolta hai. Microphone sirf voice session mein chalta hai. Chat chhodne par, 8 turns ya 3 minute baad session rukta hai.</string>
+    <string name="voice_notice">Sirf Hindi voice device par downloaded IndicConformer aur Piper files use karti hai. Experimental chat ke jawaab unverified hain. Chat chhodne par, 8 turns ya 3 minute baad session rukta hai.</string>
     <string name="voice_idle">Microphone band hai.</string>
     <string name="voice_listening">Microphone on · sun raha hai</string>
     <string name="voice_waiting">Agli baari taiyar · microphone band</string>
     <string name="voice_speaking">Bol raha hai · microphone band</string>
-    <string name="voice_unavailable">Hindi voice available nahi hai. Voice files download karein aur Settings mein Hindi chunein; English aur Hinglish voice abhi supported nahi hain.</string>
+    <string name="voice_unavailable">Hindi voice shuru nahi hui. Voice files check karke phir koshish karein.</string>
     <string name="voice_permission_denied">Microphone permission nahi mili. Aap type kar sakte hain.</string>
     <string name="voice_error">Speech service error ke kaaran voice ruk gaya. Dobara try karein ya type karein.</string>
     <string name="voice_finished">Voice session khatam hua. Dobara shuru karne ke liye start karein.</string>
@@ -187,4 +187,18 @@
     <string name="alpha_chat_stop">Generation rokein</string>
     <string name="alpha_chat_notification">Experimental local model chat active hai</string>
     <string name="alpha_voice_prefix">Unverified model response.</string>
+    <string name="voice_close">Voice mode band karein</string>
+    <string name="voice_modal_notice">Sirf Hindi voice. Jawab verified nahi ho sakte; safety ya live travel jaankari ke liye un par bharosa na karein. Voice offline hai aur screen chhodne par band hoti hai.</string>
+    <string name="voice_model_needed">Experimental model replies ke liye alpha chat chalu karein aur downloaded model chunein. Iske bina voice sirf limited local checks use karti hai.</string>
+    <string name="voice_open_models">Model aur voice settings</string>
+    <string name="chat_retry_connection">Connection phir jodein</string>
+    <string name="chat_empty_hint">Neeche sawaal likhein ya Hindi voice ke liye microphone dabayein.</string>
+    <string name="alpha_failure_missing">Selected model file nahi mili. Settings mein dobara download karein.</string>
+    <string name="alpha_failure_invalid">Model file read ya verify nahi hui. Settings mein verify ya dobara download karein.</string>
+    <string name="alpha_failure_changed">Selected model badal gaya. Model chunkar phir koshish karein.</string>
+    <string name="alpha_failure_memory">Is model ke liye memory kam hai. Doosre apps band karein ya chhota model chunein.</string>
+    <string name="alpha_failure_runtime">Is device par local inference library shuru nahi hui.</string>
+    <string name="alpha_failure_load">Model ya uska context load nahi hua. Device memory check karein aur doosra model try karein.</string>
+    <string name="alpha_failure_template">Is runtime mein model ka chat format supported nahi hai. Doosra model try karein.</string>
+    <string name="alpha_failure_context">Sawaal aur pichli conversation bahut lambi hai. Chhota sawaal poochhein.</string>
 </resources>

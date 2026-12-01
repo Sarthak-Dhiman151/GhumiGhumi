@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.update
 internal data class ChatTurn(
     val id: Long, val question: String, val decision: ChatRouter.Decision, val flagged: Boolean = false,
     val modelName: String? = null, val generated: String = "", val stage: AlphaStage = AlphaStage.IDLE,
+    val failure: AlphaFailure? = null,
 )
 
 /** Questions and answers stay in memory. Generated text is never treated as verified evidence. */
@@ -40,7 +41,7 @@ internal class ChatViewModel : ViewModel() {
         val turn = _turns.value.firstOrNull { it.id == result.id && it.modelName != null } ?: return
         if (turn.stage in listOf(AlphaStage.COMPLETE, AlphaStage.CANCELLED, AlphaStage.FAILED)) return
         if (result.stage == AlphaStage.IDLE) return
-        _turns.update { rows -> rows.map { if (it.id == result.id) it.copy(stage = result.stage, generated = result.text) else it } }
+        _turns.update { rows -> rows.map { if (it.id == result.id) it.copy(stage = result.stage, generated = result.text, failure = result.failure) else it } }
         when (result.stage) {
             AlphaStage.COMPLETE -> voiceCallbacks.remove(result.id)?.invoke(result.text.takeIf { it.isNotBlank() })
             AlphaStage.CANCELLED, AlphaStage.FAILED -> voiceCallbacks.remove(result.id)?.invoke(null)

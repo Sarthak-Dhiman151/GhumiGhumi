@@ -9,6 +9,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,7 +25,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-internal fun ChatScreen(model: ChatViewModel = viewModel()) {
+internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = viewModel()) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val connection = remember(context) { AlphaChatConnection(context) }
@@ -32,14 +34,15 @@ internal fun ChatScreen(model: ChatViewModel = viewModel()) {
     var alphaEnabled by rememberSaveable { mutableStateOf(false) }
     var showConsent by rememberSaveable { mutableStateOf(false) }
     var voiceActive by remember { mutableStateOf(false) }
+    var voiceOpen by remember { mutableStateOf(false) }
     var question by rememberSaveable { mutableStateOf("") }
-    val selected = ModelSelection.selected(context)
+    val selected = rememberSelectedModel()
     val generating = alphaResult.stage in listOf(AlphaStage.LOADING, AlphaStage.GENERATING, AlphaStage.STOPPING)
     val ready = alphaEnabled && connection.service != null && selected != null
     val scroll = rememberScrollState()
     LaunchedEffect(alphaResult) { model.applyAlpha(alphaResult) }
     LaunchedEffect(connection.failed) { if (connection.failed) model.connectionLost() }
-    LaunchedEffect(turns.size) { if (turns.isNotEmpty()) scroll.animateScrollTo(scroll.maxValue) }
+    LaunchedEffect(turns.lastOrNull()?.generated, turns.size) { if (turns.isNotEmpty()) scroll.scrollTo(scroll.maxValue) }
     DisposableEffect(alphaEnabled, lifecycle, connection) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -79,25 +82,37 @@ internal fun ChatScreen(model: ChatViewModel = viewModel()) {
         confirmButton = { TextButton(onClick = { showConsent = false; alphaEnabled = true }) { Text(stringResource(R.string.alpha_chat_accept)) } },
         dismissButton = { TextButton(onClick = { showConsent = false }) { Text(stringResource(R.string.alpha_chat_cancel)) } },
     )
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        JourneyHero()
-        InfoCard(Icons.Default.AutoAwesome, stringResource(R.string.chat_welcome),
-            stringResource(if (alphaEnabled) R.string.alpha_chat_warning else R.string.chat_unavailable), action = {
-                if (BuildConfig.DEBUG) {
-                    if (alphaEnabled) OutlinedButton(onClick = { alphaEnabled = false }) { Text(stringResource(R.string.alpha_chat_disable)) }
-                    else Button(onClick = { showConsent = true }) { Text(stringResource(R.string.alpha_chat_enable)) }
-                    if (alphaEnabled) {
-                        val status = when {
-                            selected == null -> stringResource(R.string.alpha_chat_no_model)
-                            connection.failed -> stringResource(R.string.alpha_chat_connection_error)
-                            connection.service == null -> stringResource(R.string.alpha_chat_connecting)
-                            else -> stringResource(R.string.alpha_chat_model_selected, selected.title)
-                        }
-                        Text(status, style = MaterialTheme.typography.bodySmall)
+    if (voiceOpen) VoiceControls(model, canStart = !generating && (!alphaEnabled || ready),
+        onActive = { voiceActive = it }, onClose = { voiceOpen = false },
+        onOpenModels = { voiceOpen = false; onOpenSettings() }, respond = ::respondVoice)
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(stringResource(if (alphaEnabled) R.string.alpha_chat_title else R.string.chat_welcome),
+                    style = MaterialTheme.typography.titleSmall)
+                val status = when {
+                    !alphaEnabled -> stringResource(R.string.chat_unavailable)
+                    selected == null -> stringResource(R.string.alpha_chat_no_model)
+                    connection.failed -> stringResource(R.string.alpha_chat_connection_error)
+                    connection.service == null -> stringResource(R.string.alpha_chat_connecting)
+                    else -> stringResource(R.string.alpha_chat_model_selected, selected.title)
+                }
+                Text(status, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (BuildConfig.DEBUG) TextButton(onClick = {
+                        if (alphaEnabled) alphaEnabled = false else showConsent = true
+                    }) { Text(stringResource(if (alphaEnabled) R.string.alpha_chat_disable else R.string.alpha_chat_enable)) }
+                    TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.voice_open_models)) }
+                    if (connection.failed && alphaEnabled) TextButton(onClick = { connection.disconnect(); connection.connect() }) {
+                        Text(stringResource(R.string.chat_retry_connection))
                     }
                 }
-            })
+                if (alphaEnabled) Text(stringResource(R.string.alpha_chat_warning), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (turns.isEmpty()) Text(stringResource(R.string.chat_empty_hint), style = MaterialTheme.typography.bodyMedium)
         turns.forEach { turn ->
             Surface(modifier = Modifier.fillMaxWidth(.9f).align(Alignment.End), shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.primaryContainer) {
@@ -119,7 +134,7 @@ internal fun ChatScreen(model: ChatViewModel = viewModel()) {
                             AlphaStage.GENERATING -> if (turn.generated.isEmpty()) Text(stringResource(R.string.alpha_chat_generating))
                             AlphaStage.STOPPING -> Text(stringResource(R.string.alpha_chat_stopping))
                             AlphaStage.CANCELLED -> Text(stringResource(R.string.alpha_chat_stopped))
-                            AlphaStage.FAILED -> Text(stringResource(R.string.alpha_chat_failed), color = MaterialTheme.colorScheme.error)
+                            AlphaStage.FAILED -> Text(stringResource(alphaFailureString(turn.failure)), color = MaterialTheme.colorScheme.error)
                             else -> Unit
                         }
                         if (turn.stage in listOf(AlphaStage.LOADING, AlphaStage.GENERATING)) {
@@ -151,31 +166,49 @@ internal fun ChatScreen(model: ChatViewModel = viewModel()) {
                 }
             }
         }
-        VoiceControls(model, canStart = !generating && (!alphaEnabled || ready),
-            onActive = { voiceActive = it }, respond = ::respondVoice)
-        Card(shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.chat_question), style = MaterialTheme.typography.titleMedium)
+        }
+        val bypass = ChatRouter.decide(question) != ChatRouter.Decision.NO_DATA
+        Surface(tonalElevation = 3.dp) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(value = question, onValueChange = { question = it.take(2000) },
                     label = { Text(stringResource(R.string.chat_question)) },
-                    modifier = Modifier.fillMaxWidth(), maxLines = 4, shape = MaterialTheme.shapes.medium)
-                val bypass = ChatRouter.decide(question) != ChatRouter.Decision.NO_DATA
-                Button(onClick = {
-                    val service = connection.service
-                    if (bypass || !alphaEnabled) {
-                        if (bypass && generating) service?.cancel(alphaResult.id)
-                        model.send(question); question = ""
-                    } else if (selected != null && service != null) {
-                        model.sendAlpha(question, selected, service::submit); question = ""
+                    modifier = Modifier.weight(1f), maxLines = 4, shape = MaterialTheme.shapes.large)
+                if (question.isBlank() && !generating) {
+                    IconButton(onClick = { voiceOpen = true }) {
+                        Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.voice_title))
                     }
-                }, enabled = question.isNotBlank() && !voiceActive && (bypass || (!generating && (!alphaEnabled || ready))),
-                    modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.Send, contentDescription = null)
-                    Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.chat_send))
+                } else if (generating && !bypass) {
+                    IconButton(enabled = alphaResult.stage != AlphaStage.STOPPING,
+                        onClick = { connection.service?.cancel(alphaResult.id) }) {
+                        Icon(Icons.Default.Stop, contentDescription = stringResource(R.string.alpha_chat_stop))
+                    }
+                } else {
+                    IconButton(onClick = {
+                        val service = connection.service
+                        if (bypass || !alphaEnabled) {
+                            if (bypass && generating) service?.cancel(alphaResult.id)
+                            model.send(question); question = ""
+                        } else if (selected != null && service != null) {
+                            model.sendAlpha(question, selected, service::submit); question = ""
+                        }
+                    }, enabled = question.isNotBlank() && !voiceActive && (bypass || (!generating && (!alphaEnabled || ready)))) {
+                        Icon(Icons.Default.Send, contentDescription = stringResource(R.string.chat_send))
+                    }
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
     }
+}
+
+internal fun alphaFailureString(failure: AlphaFailure?): Int = when (failure) {
+    AlphaFailure.MISSING_MODEL -> R.string.alpha_failure_missing
+    AlphaFailure.INVALID_MODEL -> R.string.alpha_failure_invalid
+    AlphaFailure.MODEL_CHANGED -> R.string.alpha_failure_changed
+    AlphaFailure.MEMORY -> R.string.alpha_failure_memory
+    AlphaFailure.RUNTIME -> R.string.alpha_failure_runtime
+    AlphaFailure.MODEL_LOAD -> R.string.alpha_failure_load
+    AlphaFailure.TEMPLATE -> R.string.alpha_failure_template
+    AlphaFailure.CONTEXT -> R.string.alpha_failure_context
+    AlphaFailure.GENERATION, null -> R.string.alpha_chat_failed
 }

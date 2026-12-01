@@ -34,7 +34,7 @@ internal fun ModelSettingsCard() {
     val work by remember { manager.getWorkInfosForUniqueWorkFlow(ModelFiles.WORK) }.collectAsState(initial = emptyList())
     val active = work.firstOrNull { !it.state.isFinished }
     val current = active ?: work.lastOrNull()
-    val selected = ModelSelection.selected(context)?.id
+    val selected = rememberSelectedModel()?.id
     val probe by ModelProbeState.state.collectAsState()
     val probing = probe.stage == ProbeStage.RUNNING || probe.stage == ProbeStage.CANCELLING
     val memory = remember(context) {

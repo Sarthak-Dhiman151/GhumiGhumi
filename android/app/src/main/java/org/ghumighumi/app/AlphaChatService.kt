@@ -20,7 +20,9 @@ import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 
 internal enum class AlphaStage { IDLE, LOADING, GENERATING, STOPPING, COMPLETE, CANCELLED, FAILED }
-internal data class AlphaResult(val id: Long = -1, val stage: AlphaStage = AlphaStage.IDLE, val text: String = "")
+internal enum class AlphaFailure { MISSING_MODEL, INVALID_MODEL, MODEL_CHANGED, MEMORY, RUNTIME, CONTEXT, MODEL_LOAD, TEMPLATE, GENERATION }
+internal data class AlphaResult(val id: Long = -1, val stage: AlphaStage = AlphaStage.IDLE,
+                                val text: String = "", val failure: AlphaFailure? = null)
 internal object AlphaChatState {
     val mutable = MutableStateFlow(AlphaResult())
     val state = mutable.asStateFlow()
@@ -58,9 +60,13 @@ internal class AlphaChatService : Service() {
                 withContext(Dispatchers.IO) {
                     ModelFiles.mutex.withLock {
                         val current = currentCoroutineContext()
-                        check(ModelSelection.selected(applicationContext)?.id == model.id)
+                        if (ModelSelection.selected(applicationContext)?.id != model.id) throw AlphaChatException(AlphaFailure.MODEL_CHANGED)
                         val file = ModelFiles.installed(File(filesDir, "models"), model.config)
-                        check(ModelFiles.verify(file, model.config.sizeBytes, model.config.sha256) { current.ensureActive() } == ModelFiles.Integrity.VERIFIED)
+                        when (ModelFiles.verify(file, model.config.sizeBytes, model.config.sha256) { current.ensureActive() }) {
+                            ModelFiles.Integrity.MISSING -> throw AlphaChatException(AlphaFailure.MISSING_MODEL)
+                            ModelFiles.Integrity.INVALID, ModelFiles.Integrity.UNREADABLE -> throw AlphaChatException(AlphaFailure.INVALID_MODEL)
+                            ModelFiles.Integrity.VERIFIED -> Unit
+                        }
                         current.ensureActive()
                         val profile = when (model.id) {
                             "qwen" -> InferenceProfile.QWEN3
@@ -84,20 +90,30 @@ internal class AlphaChatService : Service() {
                                 }
                             }
                             current.ensureActive()
-                            check(success && emitted)
+                            if (!success || !emitted) throw AlphaChatException(AlphaFailure.GENERATION)
                         } finally { session = null; opened.close() }
                     }
                 }
                 AlphaChatState.mutable.update { if (it.id == id) it.copy(stage = AlphaStage.COMPLETE) else it }
             } catch (_: CancellationException) {
                 AlphaChatState.mutable.update { if (it.id == id) it.copy(stage = AlphaStage.CANCELLED) else it }
-            } catch (_: Exception) {
-                AlphaChatState.mutable.update { if (it.id == id) it.copy(stage = AlphaStage.FAILED) else it }
+            } catch (error: AlphaChatException) {
+                fail(id, error.failure)
+            } catch (error: IllegalStateException) {
+                fail(id, classifyAlphaError(error.message))
+            } catch (_: OutOfMemoryError) {
+                fail(id, AlphaFailure.MEMORY)
             } catch (_: LinkageError) {
-                AlphaChatState.mutable.update { if (it.id == id) it.copy(stage = AlphaStage.FAILED) else it }
+                fail(id, AlphaFailure.RUNTIME)
+            } catch (_: Exception) {
+                fail(id, AlphaFailure.GENERATION)
             } finally { busy = false }
         }
         return true
+    }
+
+    private fun fail(id: Long, reason: AlphaFailure) {
+        AlphaChatState.mutable.update { if (it.id == id) it.copy(stage = AlphaStage.FAILED, failure = reason) else it }
     }
 
     fun cancel(id: Long) {
@@ -117,3 +133,14 @@ internal class AlphaChatService : Service() {
 internal fun decodeCompleteUtf8(bytes: ByteArray): String = Charsets.UTF_8.newDecoder()
     .onMalformedInput(CodingErrorAction.IGNORE).onUnmappableCharacter(CodingErrorAction.IGNORE)
     .decode(ByteBuffer.wrap(bytes)).toString()
+
+internal class AlphaChatException(val failure: AlphaFailure) : Exception()
+
+/** Native messages are mapped to fixed descriptions, never displayed as raw logs or prompts. */
+internal fun classifyAlphaError(message: String?): AlphaFailure = when (message) {
+    "Context exceeds token budget" -> AlphaFailure.CONTEXT
+    "Model could not be loaded", "Model context could not be created" -> AlphaFailure.MODEL_LOAD
+    "GGUF lacks a chat template", "GGUF has no supported embedded chat template",
+    "Unsupported chat template", "Chat template formatting failed" -> AlphaFailure.TEMPLATE
+    else -> AlphaFailure.GENERATION
+}

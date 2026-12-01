@@ -86,7 +86,7 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
                     Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                         Box(Modifier.widthIn(max = 840.dp).fillMaxWidth().fillMaxHeight()) {
                             when (selected) {
-                                0 -> ChatScreen()
+                                0 -> ChatScreen(onOpenSettings = { selected = 4 })
                                 1 -> NearbyScreen()
                                 2 -> MapScreen()
                                 3 -> SafetyScreen()

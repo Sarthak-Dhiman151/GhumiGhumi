@@ -4,8 +4,8 @@ import android.content.Context
 
 /** The saved ID is never trusted as a path or URL. */
 internal object ModelSelection {
-    private const val STORE = "model_selection"
-    private const val SELECTED = "selected_id"
+    const val STORE = "model_selection"
+    const val SELECTED = "selected_id"
     fun selected(context: Context): CatalogModel? = ModelCatalog.find(
         context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(SELECTED, null))
     fun select(context: Context, model: CatalogModel) {

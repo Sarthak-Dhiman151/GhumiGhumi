@@ -102,12 +102,12 @@
     <string name="inference_channel">On-device inference</string>
     <string name="inference_notification">Processing on this device</string>
     <string name="voice_title">Voice preview</string>
-    <string name="voice_notice">Hindi-only voice preview uses downloaded IndicConformer and Piper files on this device; select Hindi in Settings. When experimental chat is enabled it speaks unverified model responses. The microphone is used only during a voice session. Sessions stop when you leave chat, after 8 turns or 3 minutes.</string>
+    <string name="voice_notice">Hindi-only voice preview uses downloaded IndicConformer and Piper files on this device. When experimental chat is enabled it speaks unverified model responses. Sessions stop when you leave chat, after 8 turns or 3 minutes.</string>
     <string name="voice_idle">Microphone is off.</string>
     <string name="voice_listening">Microphone on · listening</string>
     <string name="voice_waiting">Preparing the next turn · microphone off</string>
     <string name="voice_speaking">Speaking · microphone off</string>
-    <string name="voice_unavailable">Hindi voice is unavailable. Download the voice files and select Hindi in Settings; English and Hinglish voice are not supported yet.</string>
+    <string name="voice_unavailable">Hindi voice could not start. Check the voice files and try again.</string>
     <string name="voice_permission_denied">Microphone permission was not granted. You can continue typing.</string>
     <string name="voice_error">Voice stopped due to a speech-service error. You can try again or type.</string>
     <string name="voice_finished">Voice session ended. Tap start to begin again.</string>
@@ -187,4 +187,18 @@
     <string name="alpha_chat_stop">Stop generation</string>
     <string name="alpha_chat_notification">Experimental local model chat is active</string>
     <string name="alpha_voice_prefix">Unverified model response.</string>
+    <string name="voice_close">Close voice mode</string>
+    <string name="voice_modal_notice">Hindi speech only. Replies may be unverified; do not rely on them for safety or live travel information. Voice runs offline and stops when you leave this screen.</string>
+    <string name="voice_model_needed">To use experimental model replies, enable alpha chat and select a downloaded model. Without it, voice uses the limited local checks.</string>
+    <string name="voice_open_models">Model and voice settings</string>
+    <string name="chat_retry_connection">Retry connection</string>
+    <string name="chat_empty_hint">Type a question below or tap the microphone for Hindi voice.</string>
+    <string name="alpha_failure_missing">The selected model file is missing. Download it again in Settings.</string>
+    <string name="alpha_failure_invalid">The model file could not be verified or read. Verify or download it again in Settings.</string>
+    <string name="alpha_failure_changed">The selected model changed. Choose a model and try again.</string>
+    <string name="alpha_failure_memory">Not enough memory to run this model. Close other apps or try a smaller model.</string>
+    <string name="alpha_failure_runtime">The local inference library could not start on this device.</string>
+    <string name="alpha_failure_load">The model or its context could not be loaded. Check device memory and try another model.</string>
+    <string name="alpha_failure_template">This model chat format is not supported by the current runtime. Try another model.</string>
+    <string name="alpha_failure_context">The question and recent conversation are too long. Try a shorter question.</string>
 </resources>
