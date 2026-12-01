@@ -24,6 +24,8 @@ jobs:
         run: |
           test -n "$ANDROID_HOME"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+      - name: Install pinned sherpa-onnx Android runtime (no models)
+        run: python3 tools/get_sherpa_runtime.py
       - name: Run host tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Check model metadata build gate with synthetic values
@@ -63,7 +65,7 @@ jobs:
 
   publish-alpha:
     # A deliberately requested one-time alpha publication, never a general push-to-release rule.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/fe06240b-ghumighumi' && contains(github.event.head_commit.message, '[publish-alpha-0.3.0-alpha.2]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/fe06240b-ghumighumi' && contains(github.event.head_commit.message, '[publish-alpha-0.3.0-alpha.3]')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -78,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.0-alpha.2 alpha/app-debug.apk alpha/app-debug.apk.sha256 \
+          gh release create v0.3.0-alpha.3 alpha/app-debug.apk alpha/app-debug.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title 'GhumiGhumi 0.3.0-alpha.2 — map and backend preview' \
-            --notes-file docs/ALPHA_02_RELEASE_NOTES.md
+            --title 'GhumiGhumi 0.3.0-alpha.3 — Material UI and voice preview' \
+            --notes-file docs/ALPHA_03_RELEASE_NOTES.md

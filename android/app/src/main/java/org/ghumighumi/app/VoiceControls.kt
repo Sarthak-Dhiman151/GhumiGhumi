@@ -2,8 +2,6 @@ package org.ghumighumi.app
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
-import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -23,7 +21,7 @@ internal fun VoiceControls(model: ChatViewModel) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val coordinator = remember(context, model) {
-        VoiceCoordinator(AndroidVoiceInput(context), AndroidVoiceOutput(context), AndroidVoiceTimer()) { text ->
+        VoiceCoordinator(SherpaVoiceInput(context), SherpaVoiceOutput(context), AndroidVoiceTimer()) { text ->
             // Same emergency and live-fact bypass as typed chat. The LLM is not enabled.
             val decision = ChatRouter.decide(text)
             model.send(text)
@@ -42,7 +40,7 @@ internal fun VoiceControls(model: ChatViewModel) {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             val chosen = GuidePreferences.language(context)
             val actual = if (chosen == "system") context.resources.configuration.locales[0].language else Locale.forLanguageTag(chosen).language
-            coordinator.start(if (actual == "hi") "hi-IN" else "en-IN")
+            if (actual == "hi" && chosen != "hi-Latn") coordinator.start("hi-IN") else coordinator.unavailable()
         }
     }
     // Permission results can arrive before ON_RESUME, or after leaving this screen.
@@ -67,6 +65,7 @@ internal fun VoiceControls(model: ChatViewModel) {
         lifecycle.addObserver(observer)
         onDispose { permissionPending = false; startOnResume = false; lifecycle.removeObserver(observer); coordinator.close() }
     }
+    if (!VoicePack.ready(context)) VoiceSetupCard()
     InfoCard(Icons.Default.Mic, stringResource(R.string.voice_title), stringResource(R.string.voice_notice), action = {
         val message = when (phase) {
             VoicePhase.IDLE -> R.string.voice_idle
@@ -83,9 +82,9 @@ internal fun VoiceControls(model: ChatViewModel) {
             OutlinedButton(onClick = { coordinator.stop() }) { Text(stringResource(R.string.voice_stop)) }
         } else {
             Button(onClick = {
-                val supported = try { Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
-                    catch (_: RuntimeException) { false }
-                if (!supported) coordinator.unavailable()
+                val chosen = GuidePreferences.language(context)
+                val actual = if (chosen == "system") context.resources.configuration.locales[0].language else Locale.forLanguageTag(chosen).language
+                if (!VoicePack.ready(context) || actual != "hi" || chosen == "hi-Latn") coordinator.unavailable()
                 else if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startIfVisible()
                 else { permissionPending = true; permission.launch(Manifest.permission.RECORD_AUDIO) }
             }) { Text(stringResource(R.string.voice_start)) }

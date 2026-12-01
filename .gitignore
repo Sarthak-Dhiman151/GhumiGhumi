@@ -39,3 +39,7 @@ data/packs/*
 training/generated/
 training/train.jsonl
 training/review_queue.csv
+
+# Pinned sherpa-onnx runtime library is obtained by the setup script, not committed.
+android/app/libs/sherpa-onnx.aar
+android/app/libs/sherpa-onnx.aar.part

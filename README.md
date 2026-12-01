@@ -1,6 +1,6 @@
 # GhumiGhumi — Android travel guide (in development)
 
-This project is planned as an offline-first Android travel guide for Kullu-Manali, Shimla and Rishikesh. The current Android app has an in-app model-download setup, Material 3 five-screen alpha interface, language and appearance settings, a dialer shortcut and local anonymous feedback counts; chat can only return fixed safety-first refusals. A bounded voice preview uses the device speech services for those fixed responses; it is not uninterrupted model-backed voice chat (see `docs/VOICE.md`). A developer-only benchmark remains available in debug builds. There is no published model configuration, verified region pack or field-test result yet; the existing prerelease APK is a debug-only interface preview. The required real-phone runtime gate has not been passed.
+This project is planned as an offline-first Android travel guide for Kullu-Manali, Shimla and Rishikesh. The current Android app has an in-app model-download setup, Material 3 five-screen alpha interface, language and appearance settings, a dialer shortcut and local anonymous feedback counts; chat can only return fixed safety-first refusals. A bounded Hindi voice preview is being integrated with locally downloaded sherpa-onnx IndicConformer and Piper models for those fixed responses; it is not uninterrupted model-backed voice chat (see `docs/VOICE.md`). A developer-only benchmark remains available in debug builds. There is no published model configuration, verified region pack or field-test result yet; the existing prerelease APK is a debug-only interface preview. The required real-phone runtime gate has not been passed.
 
 ## The terms used here
 
@@ -96,7 +96,7 @@ The starting screen downloads directly within the app. It does not open a browse
    The URL must be HTTPS on `huggingface.co`, use a 40-character lowercase commit hash rather than `main`, have a `.gguf` path and contain no token or query. Size must be 1–800,000,000 bytes. Download redirects are followed internally only to trusted Hugging Face HTTPS domains; the UI never redirects users to a website. `local.properties` is ignored by Git. The model URL, checksum and size are compiled into the APK and are **public**, so never put credentials in them.
 3. Run the Android build commands below. With correct metadata and a network connection, tap **Download model** on the first screen; the app requests notification permission on Android 13+, displays progress and checks the file before showing it as installed. The download may continue even if notifications are denied; its notification may not be visible in the notification drawer. Without metadata, it displays an explicit not-configured message. Without network or space, it reports a failure and allows retry. These are intended behaviors, not device-tested results.
 
-The downloaded file is not yet connected to chat. An opt-in online OpenFreeMap preview and locally saved user pins are available on the current branch; the older alpha release does not include them. Offline maps, region pack installation, real retrieval, model streaming, location and live weather are still unimplemented. See `docs/ARCHITECTURE.md` for current boundaries and remaining work, and `docs/LLM_DEPLOYMENT.md` for model configuration and the disabled inference pipeline.
+The downloaded file is not yet connected to chat. An opt-in online OpenFreeMap preview and locally saved user pins are included in alpha.3. Offline maps, region pack installation, real retrieval, model streaming, location and live weather are still unimplemented. See `docs/ARCHITECTURE.md` for current boundaries and remaining work, and `docs/LLM_DEPLOYMENT.md` for model configuration and the disabled inference pipeline.
 
 ## Build the app and test the Phase 1 benchmark
 
@@ -106,6 +106,7 @@ The downloaded file is not yet connected to chat. An opt-in online OpenFreeMap p
 2. From the repository root, run on Linux or macOS:
 
    ```sh
+   python3 tools/get_sherpa_runtime.py
    cd android
    ./gradlew :app:testDebugUnitTest :app:assembleDebug
    cd ..
@@ -133,4 +134,4 @@ Phase 0 has not been checked on the owner's machine. The Android debug APK and K
 
 ## Alpha preview
 
-[Download the debug-only alpha prerelease](https://github.com/Sarthak-Dhiman151/GhumiGhumi/releases/tag/v0.3.0-alpha.1). It is an interface preview, **not** a working offline guide. Read the release notes before installing; never rely on it for travel or emergencies.
+[Download the debug-only alpha.3 prerelease](https://github.com/Sarthak-Dhiman151/GhumiGhumi/releases/tag/v0.3.0-alpha.3). It is an interface and voice preview, **not** a working offline guide. Read the release notes before installing; never rely on it for travel or emergencies. Debug signing keys can differ between builds: uninstalling an older app deletes its locally saved pins and settings.

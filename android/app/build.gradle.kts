@@ -38,8 +38,8 @@ android {
         applicationId = "org.ghumighumi.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0-alpha02"
+        versionCode = 4
+        versionName = "0.3.0-alpha03"
         buildConfigField("String", "MODEL_URL", quoted(modelUrl))
         buildConfigField("String", "MODEL_SHA256", quoted(modelSha256))
         buildConfigField("long", "MODEL_SIZE_BYTES", "${modelSize}L")
@@ -52,6 +52,8 @@ android {
 dependencies {
     testImplementation("junit:junit:4.13.2")
     implementation(project(":llm"))
+    implementation(files("libs/sherpa-onnx.aar"))
+    implementation("org.apache.commons:commons-compress:1.27.1")
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.work:work-runtime-ktx:2.9.1")

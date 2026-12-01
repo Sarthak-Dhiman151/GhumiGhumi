@@ -24,3 +24,4 @@
 - Implement actual trusted pack retrieval, independent evidence provenance, output checks and model evaluation before connecting inference to the UI; prompt instructions and a review boolean do not establish safety.
 - Test model metadata supplied through GitHub Actions with the actual public Hugging Face URL, size and SHA-256; verify provider access, terms, device downloads and production signing.
 - Test voice permission, ASR/TTS availability and language packs, lifecycle/stop, silence handling, emergency bypass, accessibility, audio privacy and battery on real devices. The voice preview uses fixed responses only; it is not uninterrupted LLM conversation.
+- Exercise the exclusive generation lease, cancelling during checksum, native loading and generation, repeated submissions, late callbacks and service destruction with a real model on physical phones; synthetic controller tests do not exercise JNI or Android lifecycle.

@@ -102,12 +102,12 @@
     <string name="inference_channel">डिवाइस पर इन्फ़रेंस</string>
     <string name="inference_notification">इस डिवाइस पर प्रक्रिया जारी है</string>
     <string name="voice_title">आवाज़ पूर्वावलोकन</string>
-    <string name="voice_notice">डिवाइस की ऑन-डिवाइस वाक् सेवा और इंस्टॉल की गई ऑफ़लाइन आवाज़ से बारी-बारी बिना हाथ लगाए बोलें। माइक्रोफ़ोन की आवाज़ और बोले जाने वाले पाठ को सिस्टम सेवाएँ संभालती हैं। यह पूर्वावलोकन LLM के नहीं, तय उत्तर देता है। चैट छोड़ने पर, 8 बारी या 3 मिनट बाद बंद होता है।</string>
+    <string name="voice_notice">केवल हिंदी आवाज़ पूर्वावलोकन इस डिवाइस पर डाउनलोड किए गए IndicConformer और Piper मॉडल इस्तेमाल करता है। सेटिंग में हिंदी चुनें। माइक्रोफ़ोन सिर्फ़ आवाज़ सत्र में इस्तेमाल होता है। यह तय उत्तर देता है, LLM उत्तर नहीं। चैट छोड़ने पर, 8 बारी या 3 मिनट बाद बंद होता है।</string>
     <string name="voice_idle">माइक्रोफ़ोन बंद है।</string>
     <string name="voice_listening">माइक्रोफ़ोन चालू · सुन रहा है</string>
     <string name="voice_waiting">अगली बारी तैयार · माइक्रोफ़ोन बंद</string>
     <string name="voice_speaking">बोल रहा है · माइक्रोफ़ोन बंद</string>
-    <string name="voice_unavailable">इस भाषा में ऑन-डिवाइस वाक् सेवा या इंस्टॉल की गई ऑफ़लाइन आवाज़ उपलब्ध नहीं है। डिवाइस की वाक् सेटिंग जाँचें या लिखें। इस पूर्वावलोकन के लिए Android 12 या नया संस्करण चाहिए।</string>
+    <string name="voice_unavailable">हिंदी आवाज़ उपलब्ध नहीं है। आवाज़ फ़ाइलें डाउनलोड करें और सेटिंग में हिंदी चुनें; अंग्रेज़ी और हिंग्लिश आवाज़ अभी उपलब्ध नहीं हैं।</string>
     <string name="voice_permission_denied">माइक्रोफ़ोन की अनुमति नहीं मिली। आप लिख सकते हैं।</string>
     <string name="voice_error">वाक् सेवा की त्रुटि के कारण आवाज़ बंद हुई। फिर कोशिश करें या लिखें।</string>
     <string name="voice_finished">आवाज़ सत्र समाप्त हुआ। फिर शुरू करने के लिए बटन दबाएँ।</string>
@@ -116,4 +116,12 @@
     <string name="hero_eyebrow">आपका यात्रा साथी</string>
     <string name="hero_regions">कुल्लू–मनाली  ·  शिमला  ·  ऋषिकेश</string>
     <string name="brand_subtitle">ऑफ़लाइन-फ़र्स्ट गाइड</string>
+    <string name="voice_download_title">ऑफ़लाइन हिंदी आवाज़</string>
+    <string name="voice_download_detail">वैकल्पिक: ऐप में IndicConformer INT8 वाक् पहचान और Piper हिंदी आवाज़ डाउनलोड करें (लगभग 205 MB; इंस्टॉल करते समय अधिक जगह चाहिए)। मॉडल प्रदाता को आपका IP पता मिलेगा। कोई वाक् मॉडल ऐप में नहीं है। अंग्रेज़ी और हिंग्लिश आवाज़ अभी उपलब्ध नहीं हैं।</string>
+    <string name="voice_license_notice">Piper आवाज़ का डेटासेट गैर-व्यावसायिक उपयोग के लिए लाइसेंस प्राप्त है; लाइसेंस जाँचे बिना व्यावसायिक वितरण न करें।</string>
+    <string name="voice_download_ready">हिंदी आवाज़ की फ़ाइलें इंस्टॉल हैं।</string>
+    <string name="voice_download_progress">आवाज़ डाउनलोड: %1$.1f / %2$.1f MB</string>
+    <string name="voice_download_cancel">डाउनलोड रद्द करें</string>
+    <string name="voice_download_failed">आवाज़ डाउनलोड या इंस्टॉल नहीं हुई। कनेक्शन और स्टोरेज जाँचकर फिर कोशिश करें।</string>
+    <string name="voice_download_button">हिंदी आवाज़ डाउनलोड करें</string>
 </resources>

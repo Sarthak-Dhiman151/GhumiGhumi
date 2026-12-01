@@ -102,12 +102,12 @@
     <string name="inference_channel">On-device inference</string>
     <string name="inference_notification">Is device par processing chal rahi hai</string>
     <string name="voice_title">Voice preview</string>
-    <string name="voice_notice">Device ki on-device speech service aur installed offline voice se haath-mukt, baari-baari baat karein. Microphone audio aur bole jaane wala text system services sambhalti hain. Is preview mein fixed jawaab hain, LLM jawaab nahi. Chat chhodne par, 8 turns ya 3 minute baad band hota hai.</string>
+    <string name="voice_notice">Sirf Hindi voice preview is device par downloaded IndicConformer aur Piper models use karta hai. Settings mein Hindi select karein. Microphone sirf voice session mein use hota hai. Is preview mein fixed jawaab hain, LLM jawaab nahi. Chat chhodne par, 8 turns ya 3 minute baad band hota hai.</string>
     <string name="voice_idle">Microphone band hai.</string>
     <string name="voice_listening">Microphone on · sun raha hai</string>
     <string name="voice_waiting">Agli baari taiyar · microphone band</string>
     <string name="voice_speaking">Bol raha hai · microphone band</string>
-    <string name="voice_unavailable">Is language mein on-device speech ya installed offline voice available nahi hai. Device ki speech settings check karein ya type karein. Is preview ke liye Android 12 ya naya version chahiye.</string>
+    <string name="voice_unavailable">Hindi voice available nahi hai. Voice files download karein aur Settings mein Hindi chunein; English aur Hinglish voice abhi supported nahi hain.</string>
     <string name="voice_permission_denied">Microphone permission nahi mili. Aap type kar sakte hain.</string>
     <string name="voice_error">Speech service error ke kaaran voice ruk gaya. Dobara try karein ya type karein.</string>
     <string name="voice_finished">Voice session khatam hua. Dobara shuru karne ke liye start karein.</string>
@@ -116,4 +116,12 @@
     <string name="hero_eyebrow">AAPKA TRAVEL SAATHI</string>
     <string name="hero_regions">Kullu–Manali  ·  Shimla  ·  Rishikesh</string>
     <string name="brand_subtitle">Ek offline-first guide</string>
+    <string name="voice_download_title">Offline Hindi voice</string>
+    <string name="voice_download_detail">Optional: IndicConformer INT8 speech recognition aur Piper Hindi voice app mein download karein (lagbhag 205 MB; install karte waqt zyada storage chahiye). Model provider ko aapka IP address milega. App mein speech models bundled nahi hain. English aur Hinglish voice abhi supported nahi hain.</string>
+    <string name="voice_license_notice">Piper voice dataset sirf non-commercial use ke liye licensed hai; licence review ke bina commercial distribution na karein.</string>
+    <string name="voice_download_ready">Hindi voice files install ho gayi hain.</string>
+    <string name="voice_download_progress">Voice download: %1$.1f / %2$.1f MB</string>
+    <string name="voice_download_cancel">Download cancel karein</string>
+    <string name="voice_download_failed">Voice download ya install nahi hua. Connection aur storage check karke dobara try karein.</string>
+    <string name="voice_download_button">Hindi voice download karein</string>
 </resources>

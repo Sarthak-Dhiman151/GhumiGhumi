@@ -10,7 +10,7 @@ MainActivity / Compose
  │                            │              └─ private files/models/<sha256>.gguf
  │                            └─ resumable HTTP(S), progress and foreground notification
  ├─ ChatScreen ──> ChatRouter ──> fixed emergency / check-online / no-data response
- │     └─ VoiceCoordinator ──> opt-in on-device ASR + local system TTS (preview only)
+ │     └─ VoiceCoordinator ──> opt-in sherpa-onnx Hindi ASR + Piper TTS (preview only)
  ├─ Map ──> opt-in MapLibre Native + OpenFreeMap online preview
  ├─ Nearby / Safety / Settings ──> unavailable states, dialer, language/theme settings
  └─ Debug only: BenchmarkScreen ──> BenchmarkService ──> llama.cpp JNI benchmark
@@ -18,7 +18,7 @@ MainActivity / Compose
 
 `ModelConfig` reads public build metadata from `local.properties`. The starting screen offers a single in-app download button, showing the expected size and network notice. The worker accepts an immutable Hugging Face HTTPS URL, limits redirects to Hugging Face domains, attempts byte-range resume, and verifies size, GGUF magic and a developer-supplied SHA-256 before moving the file into private app storage. WorkManager schedules the work across app recreation and uses a foreground notification. The checksum establishes consistency with the developer's metadata, not model safety or correctness. Exact HTTP/CDN and Android background behavior still require device testing.
 
-The user requested voice despite the original MVP exclusion. A bounded, opt-in Android 12+ voice preview uses on-device speech recognition and a system TTS voice reported as offline, and only speaks fixed responses. It stops on lifecycle exit; it is not uninterrupted or model-backed. See `VOICE.md`.
+The user requested voice despite the original MVP exclusion. A bounded, opt-in Hindi voice preview uses downloaded IndicConformer INT8 and Piper models through sherpa-onnx, and only speaks fixed responses. Model downloads and Android speech behavior have not been tested on a phone. It stops on lifecycle exit; it is not uninterrupted or model-backed. See `VOICE.md`.
 
 The current chat router **does not call the model**. It prioritizes some multilingual emergency keywords, returns a fixed offline emergency message for those, refuses live-fact questions, and says it does not know for everything else. Keyword detection is incomplete and is not a substitute for the full safety and emergency requirements. The Material 3 UI uses localized English, Hindi and Hinglish resources, persists language/theme choices, offers an emergency dialer shortcut and stores only an anonymous feedback count. It identifies this as an unfinished build and does not show invented places, helplines, live status or safety notes. The model file has no chat integration yet. This conservative fallback is not a passed FR-1–FR-11 implementation.
 
