@@ -49,6 +49,30 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('VoiceControls(model)', chat)
         self.assertIn('Intent.ACTION_DIAL', chat)
 
+    def test_settings_model_actions_preserve_download_and_safety_boundaries(self) -> None:
+        settings = (JAVA / 'ModelSettingsCard.kt').read_text()
+        files = (JAVA / 'ModelFiles.kt').read_text()
+        download = (JAVA / 'ModelDownloadWorker.kt').read_text()
+        removal = (JAVA / 'ModelRemovalWorker.kt').read_text()
+        screen = (JAVA / 'ExploreScreens.kt').read_text()
+        main = (JAVA / 'MainActivity.kt').read_text()
+        self.assertIn('ScrollableTabRow(', screen)
+        self.assertIn('selectableGroup()', screen)
+        self.assertIn('ModelFiles.verify(', settings)
+        self.assertIn('ExistingWorkPolicy.KEEP', settings)
+        self.assertIn('ModelFiles.mutex.withLock', download)
+        self.assertIn('ModelFiles.mutex.withLock', removal)
+        self.assertIn('generationEnabled) return false', files)
+        self.assertIn('model_present_unverified', settings)
+        self.assertIn('R.string.model_repair', main)
+        self.assertNotIn('NativeRunner', settings)
+        for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
+            strings = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
+            names = {entry.attrib.get('name') for entry in strings}
+            for name in ('settings_models_tab', 'settings_app_tab', 'settings_info_tab',
+                         'model_gate_detail', 'model_verify', 'model_remove', 'model_repair'):
+                self.assertIn(name, names)
+
     def test_saved_pins_remain_local_and_are_user_added(self) -> None:
         store = (JAVA / 'SavedPins.kt').read_text()
         self.assertIn('getSharedPreferences("saved_map_pins"', store)
