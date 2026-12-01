@@ -38,8 +38,8 @@ android {
         applicationId = "org.ghumighumi.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.0-alpha03"
+        versionCode = 5
+        versionName = "0.3.0-alpha04"
         buildConfigField("String", "MODEL_URL", quoted(modelUrl))
         buildConfigField("String", "MODEL_SHA256", quoted(modelSha256))
         buildConfigField("long", "MODEL_SIZE_BYTES", "${modelSize}L")
