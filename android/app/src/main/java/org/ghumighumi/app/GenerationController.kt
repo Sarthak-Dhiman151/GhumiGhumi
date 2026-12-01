@@ -88,12 +88,14 @@ internal class GenerationController(
         }
     }
 
-    fun cancel() = synchronized(lock) {
-        if (!busy || closed || mutableState.value == State.CANCELLING) return
-        epoch++
-        mutableState.value = State.CANCELLING
-        // This only sets an atomic abort flag; freeing the model happens on the worker.
-        try { session?.cancel() } catch (_: Exception) { } catch (_: LinkageError) { }
+    fun cancel() {
+        synchronized(lock) {
+            if (!busy || closed || mutableState.value == State.CANCELLING) return
+            epoch++
+            mutableState.value = State.CANCELLING
+            // This only sets an atomic abort flag; freeing the model happens on the worker.
+            try { session?.cancel() } catch (_: Exception) { } catch (_: LinkageError) { }
+        }
     }
 
     override fun close() = synchronized(lock) {
