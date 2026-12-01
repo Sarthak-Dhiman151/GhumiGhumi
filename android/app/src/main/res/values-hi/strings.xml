@@ -15,7 +15,7 @@
     <string name="model_size">डाउनलोड आकार: %1$.1f MB</string>
     <string name="model_network">इसमें इंटरनेट डेटा लगेगा और समय लग सकता है। चाहें तो वाई-फ़ाई से जुड़ें। इंस्टॉल करने से पहले फ़ाइल जाँची जाएगी।</string>
     <string name="model_installed">मॉडल फ़ाइल मौजूद है। सेटिंग में उसकी अखंडता जाँचें।</string>
-    <string name="model_progress">डाउनलोड या जाँच: %1$.1f में से %2$.1f MB। यह बैकग्राउंड में जारी रह सकता है।</string>
+    <string name="model_progress">डाउनलोड या जाँच: %2$.1f MB में से %1$.1f MB। यह बैकग्राउंड में जारी रह सकता है।</string>
     <string name="model_failed">डाउनलोड विफल हुआ या जाँच पूरी नहीं हुई। इंटरनेट और खाली जगह जाँचकर फिर कोशिश करें।</string>
     <string name="model_download">मॉडल डाउनलोड करें</string>
     <string name="continue_app">आगे बढ़ें</string>

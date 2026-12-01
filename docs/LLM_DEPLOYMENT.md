@@ -12,6 +12,8 @@ Before enabling generation, implement and independently test: authenticated pack
 
 ## Legacy: prepare custom build model metadata
 
+This is retained for existing build configuration and previously queued work. New UI selection only offers the pinned catalogue; these settings do not add a fourth choice.
+
 1. Produce a compatible, licensed 4-bit GGUF no larger than **800,000,000 bytes** and publish it as a **public, ungated** Hugging Face file. Keep the exact local file: the upload must have identical bytes. No access token is shipped in the app. Gated/private repositories and signed URLs with query parameters are not supported.
 2. On Hugging Face, identify the immutable 40-character lowercase repository **commit hash** containing the exact file. Your URL must have the form `https://huggingface.co/OWNER/REPOSITORY/resolve/COMMIT_HASH/PATH/model.gguf`. Replace each placeholder with the real value; do not use `main` or add a token.
 3. Install Python 3.10 or newer if needed, then open a terminal at the repository root. After placing your model at `data/raw/model.gguf` and replacing the URL below with the **real** URL, run:
@@ -31,7 +33,7 @@ Before enabling generation, implement and independently test: authenticated pack
    cd ..
    ```
 
-   On Windows PowerShell use `.\\gradlew.bat` in place of `./gradlew`. On success expect `BUILD SUCCESSFUL` and `android/app/build/outputs/apk/debug/app-debug.apk`. An incomplete or invalid metadata set fails Gradle configuration. With all three fields absent the debug alpha builds with download unavailable. The local sandbox cannot run the Android build; use a properly configured Android Studio machine or GitHub Actions.
+   On Windows PowerShell use `.\\gradlew.bat` in place of `./gradlew`. On success expect `BUILD SUCCESSFUL` and `android/app/build/outputs/apk/debug/app-debug.apk`. An incomplete or invalid metadata set fails Gradle configuration. With all three fields absent the legacy custom model is unavailable; the three catalogue downloads remain available. The local sandbox cannot run the Android build; use a properly configured Android Studio machine or GitHub Actions.
 
 5. **GitHub Actions option:** in the repository's **Settings → Secrets and variables → Actions → Variables**, add repository variables `GHUMI_MODEL_URL`, `GHUMI_MODEL_SHA256` and `GHUMI_MODEL_SIZE_BYTES` with the corresponding values from the tool. These are public configuration, **not secrets**. The `Android alpha build` workflow reads them for its debug APK. A push on the current working branch triggers the workflow; open the Actions run and download its `ghumighumi-alpha-debug` artifact only after it succeeds. Check the workflow's model metadata and APK hash before distributing. Existing alpha releases are not automatically replaced. A production release requires a separately managed signing key, versioning, licence review, and the unpassed safety and device gates; never commit keys or use the debug key as a production identity.
 
