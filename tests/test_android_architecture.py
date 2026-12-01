@@ -70,6 +70,16 @@ class AndroidArchitectureTest(unittest.TestCase):
                                if s.attrib.get(attr + 'name') == '.InferenceService')
         self.assertEqual(service_element.attrib[attr + 'exported'], 'false')
 
+    def test_inference_lease_is_single_flight_and_raw_output_stays_blocked(self) -> None:
+        control = (JAVA / 'GenerationController.kt').read_text()
+        service = (JAVA / 'InferenceService.kt').read_text()
+        self.assertIn('closed || busy', control)
+        self.assertIn('State.CANCELLING', control)
+        self.assertIn('executor.shutdown()', control)
+        self.assertIn('InferencePolicy.route', service)
+        self.assertIn('Raw output is deliberately discarded', service)
+        self.assertNotIn('controller.submit', (JAVA / 'ChatScreen.kt').read_text())
+
     def test_voice_preview_is_explicit_and_does_not_use_default_recognizer(self) -> None:
         voice_input = (JAVA / 'AndroidVoiceInput.kt').read_text()
         voice_output = (JAVA / 'AndroidVoiceOutput.kt').read_text()

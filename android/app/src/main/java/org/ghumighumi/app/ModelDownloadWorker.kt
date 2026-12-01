@@ -68,6 +68,10 @@ class ModelDownloadWorker(context: Context, params: WorkerParameters) : Coroutin
         if (offset == config.sizeBytes) return
         val connection = open(config.url, offset)
         try {
+            if (!DownloadResponsePolicy.acceptable(connection.getHeaderField("Content-Type"),
+                    connection.getHeaderField("Content-Encoding"))) {
+                throw IOException("Unexpected model response")
+            }
             if (offset > 0 && connection.responseCode == HttpURLConnection.HTTP_OK) {
                 // Server ignored Range; replace the partial, never append a full response.
                 offset = 0
