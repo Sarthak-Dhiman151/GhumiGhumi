@@ -134,6 +134,6 @@ Phase 0 has not been checked on the owner's machine. The Android debug APK and K
 
 ## Alpha preview
 
-The latest branch can build an **alpha.4 CI test artifact** with the experimental Hindi voice pipeline. It is not a cleared public release: review the GPL runtime obligations and the Hindi voice dataset’s non-commercial licence in `docs/ALPHA_04_BUILD_NOTES.md` and `docs/LICENCES.md` first. The prior public release is alpha.3.
+The latest branch can build an **alpha.5 CI test artifact** with detailed model and app settings and the experimental Hindi voice pipeline. It is not a cleared public release: review the GPL runtime obligations and the Hindi voice dataset’s non-commercial licence in `docs/ALPHA_05_BUILD_NOTES.md` and `docs/LICENCES.md` first. The prior public release is alpha.3.
 
 [Download the debug-only alpha.3 prerelease](https://github.com/Sarthak-Dhiman151/GhumiGhumi/releases/tag/v0.3.0-alpha.3). It is an interface and voice preview, **not** a working offline guide. Read the release notes before installing; never rely on it for travel or emergencies. Debug signing keys can differ between builds: uninstalling an older app deletes its locally saved pins and settings.
