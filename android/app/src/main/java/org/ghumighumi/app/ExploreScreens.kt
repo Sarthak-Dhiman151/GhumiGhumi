@@ -67,6 +67,7 @@ internal fun SettingsScreen(language: String, theme: String, onLanguage: (String
                 }
             }
         }
+        VoiceSetupCard()
         InfoCard(Icons.Default.Download, stringResource(R.string.model_settings), stringResource(R.string.model_settings_detail), action = {
             OutlinedButton(onClick = onModel) { Text(stringResource(R.string.model_settings)) }
         })

@@ -24,6 +24,8 @@ jobs:
         run: |
           test -n "$ANDROID_HOME"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+      - name: Install pinned sherpa-onnx Android runtime (no models)
+        run: python3 tools/get_sherpa_runtime.py
       - name: Run host tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Check model metadata build gate with synthetic values

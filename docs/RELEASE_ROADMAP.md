@@ -31,7 +31,7 @@ The app has a Compose interface, a configurable in-app model downloader, an expe
 
 ## 4. Voice requested after the original MVP
 
-- [ ] Decide on licensed, tested streaming on-device ASR/TTS and language packs for English, Hindi and Hinglish across supported Android versions. Current preview requires Android 12+ and system services; their privacy behavior and language support vary.
+- [ ] Verify the selected IndicConformer/Piper Hindi preview and its restrictive voice dataset and runtime licences; obtain independently licensed, tested English and Hinglish support. Current Hindi preview uses a non-streaming recognizer and has not been tested on a device.
 - [ ] Build and test model-backed low-latency voice turns only after model/retrieval/safety gates pass; implement voice activity detection, acoustic echo handling, interruption/barge-in, audio focus, Bluetooth/headsets, lifecycle, permission and privacy behavior. Test noise, network isolation, CPU, memory and battery. Current voice is bounded half-duplex and uses fixed responses, not uninterrupted conversation.
 
 ## 5. Quality, security and accessibility

@@ -25,3 +25,9 @@ The benchmark includes no OSM or Wikimedia data. Dependency licences, model suit
 ## UI design reference
 
 The UI was informed by the independent [Material 3 Expressive design skill](https://github.com/abhixv/google-m3-expressive-design-skill), commit `797764c24eb5f96d601f022bb9d3c8167140af7f`, by abhixv (MIT for its original work). Its Material Design guideline summaries are derived from Google LLC's Material Design documentation, licensed CC BY 4.0, and AndroidX token references come from Android Open Source Project sources under Apache 2.0; see the skill's [NOTICE](https://github.com/abhixv/google-m3-expressive-design-skill/blob/797764c24eb5f96d601f022bb9d3c8167140af7f/NOTICE.md). No reference images or skill source files are bundled in the app. Material Design is a Google trademark; this project is not endorsed by Google.
+
+## Experimental sherpa voice runtime and model
+
+- [sherpa-onnx 1.13.8](https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8) is Apache-2.0; its upstream Android static runtime may include ONNX Runtime and **eSpeak NG (GPL-3.0-or-later)** and other third-party components. The sherpa and eSpeak licence texts are included in app assets, but that alone does not satisfy all GPL source, notice, licence-compatibility and distribution duties. Review the exact binary's corresponding source and transitive notices before distributing any APK with this runtime.
+- The [IndicConformer Hindi conversion](https://huggingface.co/daxpatel235/sherpa-onnx-indicconformer-hi-ctc-int8) is listed as MIT, with credit to AI4Bharat and the converter; verify provenance and redistribution rights.
+- The [Piper pratham Hindi model card](https://huggingface.co/rhasspy/piper-voices/blob/main/hi/hi_IN/pratham/medium/MODEL_CARD) labels the training dataset CC BY-NC-SA 4.0. The voice preview is not cleared for commercial use. Verify model and dataset rights independently; use an appropriately licensed voice or obtain rights before a commercial release.

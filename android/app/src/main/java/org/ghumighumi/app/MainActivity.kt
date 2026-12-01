@@ -56,7 +56,8 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
     val installed = config.isValid() && File(context.filesDir, "models/${config.sha256}.gguf").let {
         it.isFile && it.length() == config.sizeBytes
     }
-    var showSetup by rememberSaveable { mutableStateOf(!installed) }
+    val voiceSetupSeen = remember { context.getSharedPreferences("guide_settings", 0).getBoolean("voice_setup_seen", false) }
+    var showSetup by rememberSaveable { mutableStateOf(!installed || !voiceSetupSeen) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var showBenchmark by rememberSaveable { mutableStateOf(false) }
     var theme by remember { mutableStateOf(GuidePreferences.theme(context)) }
@@ -65,7 +66,10 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
             val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
             workManager.enqueueUniqueWork(DOWNLOAD_WORK, ExistingWorkPolicy.KEEP, request)
-        }, onContinue = { showSetup = false })
+        }, onContinue = {
+            context.getSharedPreferences("guide_settings", 0).edit().putBoolean("voice_setup_seen", true).apply()
+            showSetup = false
+        })
     } else if (showBenchmark && BuildConfig.DEBUG) {
         Column {
             TextButton(onClick = { showBenchmark = false }) { Text(stringResource(R.string.back)) }
@@ -161,6 +165,7 @@ private fun ModelSetupScreen(config: ModelConfig, work: WorkInfo?, installed: Bo
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.model_intro), style = MaterialTheme.typography.bodyMedium)
+        VoiceSetupCard()
         if (!config.isValid()) {
             InfoCard(Icons.Default.Info, stringResource(R.string.setup_not_ready), stringResource(R.string.model_not_configured))
         } else {

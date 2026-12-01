@@ -10,10 +10,12 @@ internal data class VoiceReply(val text: String, val endSession: Boolean = false
 internal interface VoiceInput {
     fun listen(languageTag: String, onResult: (String) -> Unit, onError: (VoiceInputError) -> Unit)
     fun stop()
+    fun close() { stop() }
 }
 internal interface VoiceOutput {
     fun speak(text: String, languageTag: String, onDone: () -> Unit, onError: () -> Unit)
     fun stop()
+    fun close() { stop() }
 }
 internal fun interface VoiceTimer {
     /** Returns a cancellation function; callbacks run on the same thread as the coordinator. */
@@ -55,7 +57,7 @@ internal class VoiceCoordinator(
     fun stop() { finish(VoicePhase.IDLE) }
     fun permissionDenied() { finish(VoicePhase.PERMISSION_DENIED) }
     fun unavailable() { finish(VoicePhase.UNAVAILABLE) }
-    fun close() { finish(VoicePhase.IDLE) }
+    fun close() { finish(VoicePhase.IDLE); input.close(); output.close() }
 
     private fun listen(session: Long) {
         if (!current(session)) return
