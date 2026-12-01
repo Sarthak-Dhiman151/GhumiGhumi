@@ -19,7 +19,7 @@
     <string name="model_failed">Download failed or verification did not pass. Check your connection and free space, then try again.</string>
     <string name="model_download">Download model</string>
     <string name="continue_app">Continue</string>
-    <string name="skip_setup">Explore for now</string>
+    <string name="skip_setup">Continue without setup</string>
     <string name="download_notification">Downloading and verifying the model</string>
     <string name="model_download_channel">Model downloads</string>
     <string name="back">Back</string>
@@ -45,7 +45,7 @@
     <string name="check_online">I can’t verify current information. Please check with an authoritative source when online.</string>
     <string name="dont_know">I don’t know. The verified local information needed to answer is not available yet.</string>
     <string name="alpha_badge">ALPHA</string>
-    <string name="setup_title">Your guide, ready for the road</string>
+    <string name="setup_title">Set up your alpha preview</string>
     <string name="setup_not_ready">Model coming soon</string>
     <string name="chat_title">Where can we help?</string>
     <string name="chat_subtitle">A quieter way to explore the mountains.</string>
@@ -201,4 +201,14 @@
     <string name="alpha_failure_load">The model or its context could not be loaded. Check device memory and try another model.</string>
     <string name="alpha_failure_template">This model chat format is not supported by the current runtime. Try another model.</string>
     <string name="alpha_failure_context">The question and recent conversation are too long. Try a shorter question.</string>
+    <string name="setup_optional">Downloads are optional. You can set up models and voice later in Settings.</string>
+    <string name="model_show_integrity">Show file checksum</string>
+    <string name="model_hide_integrity">Hide file checksum</string>
+    <string name="chat_warning_short">Unverified answers. Do not use for travel or safety decisions. Emergency and live-information checks are incomplete.</string>
+    <string name="chat_safety_details">Safety details</string>
+    <string name="close_details">Close</string>
+    <string name="chat_jump_latest">Jump to latest</string>
+    <string name="voice_mode_model">Mode: experimental model replies, if the selected model is ready.</string>
+    <string name="voice_mode_local">Mode: limited local checks only. Enable experimental chat for model replies.</string>
+    <string name="voice_wait_generation">Wait for the current response to finish or stop it in chat before starting voice.</string>
 </resources>

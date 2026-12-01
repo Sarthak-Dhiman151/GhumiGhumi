@@ -53,6 +53,28 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('VoiceControls(model,', chat)
         self.assertIn('Intent.ACTION_DIAL', chat)
 
+    def test_chat_setup_ui_keeps_warnings_and_recovery_actions(self) -> None:
+        main = (JAVA / 'MainActivity.kt').read_text()
+        chat = (JAVA / 'ChatScreen.kt').read_text()
+        voice = (JAVA / 'VoiceControls.kt').read_text()
+        setup = main[main.index('private fun ModelSetupScreen'):]
+        self.assertLess(setup.index('R.string.skip_setup'), setup.index('ModelSettingsCard()'))
+        self.assertIn('LazyColumn(state = scroll', chat)
+        self.assertIn('key = { it.id }', chat)
+        self.assertIn('R.string.chat_jump_latest', chat)
+        self.assertIn('R.string.chat_warning_short', chat)
+        self.assertIn('R.string.alpha_chat_warning', chat)
+        self.assertIn('R.string.alpha_chat_source', chat)
+        self.assertIn('R.string.voice_mode_local', voice)
+        self.assertIn('R.string.voice_mode_model', voice)
+        for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
+            strings = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
+            names = {entry.attrib.get('name') for entry in strings}
+            for name in ('setup_optional', 'model_show_integrity', 'model_hide_integrity',
+                         'chat_warning_short', 'chat_safety_details', 'chat_jump_latest',
+                         'voice_mode_local', 'voice_mode_model', 'voice_wait_generation'):
+                self.assertIn(name, names)
+
     def test_settings_model_actions_preserve_download_and_safety_boundaries(self) -> None:
         settings = (JAVA / 'ModelSettingsCard.kt').read_text()
         files = (JAVA / 'ModelFiles.kt').read_text()

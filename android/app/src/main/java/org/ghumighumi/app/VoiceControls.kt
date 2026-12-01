@@ -29,7 +29,8 @@ import androidx.work.WorkManager
 
 /** Voice mode has its own presentation; closing it stops microphone, output and pending inference. */
 @Composable
-internal fun VoiceControls(model: ChatViewModel, canStart: Boolean, onActive: (Boolean) -> Unit,
+internal fun VoiceControls(model: ChatViewModel, canStart: Boolean, modelRepliesEnabled: Boolean, generating: Boolean,
+                           onActive: (Boolean) -> Unit,
                            onClose: () -> Unit, onOpenModels: () -> Unit,
                            respond: (String, (VoiceReply?) -> Unit) -> (() -> Unit)) {
     val context = LocalContext.current
@@ -107,10 +108,13 @@ internal fun VoiceControls(model: ChatViewModel, canStart: Boolean, onActive: (B
                 }
                 Text(stringResource(message), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.voice_modal_notice), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(if (modelRepliesEnabled) R.string.voice_mode_model else R.string.voice_mode_local),
+                    style = MaterialTheme.typography.bodyMedium)
                 if (!ready) VoiceSetupCard()
                 if (!canStart) {
-                    Text(stringResource(R.string.voice_model_needed), style = MaterialTheme.typography.bodyMedium)
-                    OutlinedButton(onClick = onOpenModels) { Text(stringResource(R.string.voice_open_models)) }
+                    Text(stringResource(if (generating) R.string.voice_wait_generation else R.string.voice_model_needed),
+                        style = MaterialTheme.typography.bodyMedium)
+                    if (!generating) OutlinedButton(onClick = onOpenModels) { Text(stringResource(R.string.voice_open_models)) }
                 }
                 if (active) {
                     Button(onClick = { coordinator.stop() }) {

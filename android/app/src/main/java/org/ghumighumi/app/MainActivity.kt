@@ -141,6 +141,10 @@ private fun ModelSetupScreen(onContinue: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         GuideTopBar()
         Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.setup_optional), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.skip_setup))
+        }
         ModelSettingsCard()
         VoiceSetupCard()
         OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {

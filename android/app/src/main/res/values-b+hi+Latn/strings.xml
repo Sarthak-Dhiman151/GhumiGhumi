@@ -19,7 +19,7 @@
     <string name="model_failed">Download fail hua ya verify nahi ho saka. Internet aur khaali storage check karke dobara try karein.</string>
     <string name="model_download">Model download karein</string>
     <string name="continue_app">Aage badhein</string>
-    <string name="skip_setup">Abhi app dekhein</string>
+    <string name="skip_setup">Setup ke bina aage badhein</string>
     <string name="download_notification">Model download aur verification chal raha hai</string>
     <string name="model_download_channel">Model downloads</string>
     <string name="back">Wapas</string>
@@ -45,7 +45,7 @@
     <string name="check_online">Main abhi ki jaankari verify nahi kar sakta. Online hone par kisi official source se check karein.</string>
     <string name="dont_know">Mujhe nahi pata. Jawaab ke liye verified local jaankari abhi available nahi hai.</string>
     <string name="alpha_badge">ALPHA</string>
-    <string name="setup_title">Safar ke liye aapka guide</string>
+    <string name="setup_title">Alpha preview set up karein</string>
     <string name="setup_not_ready">Model jald aayega</string>
     <string name="chat_title">Hum kaise madad karein?</string>
     <string name="chat_subtitle">Pahadon ko explore karne ka ek shaant tareeka.</string>
@@ -201,4 +201,14 @@
     <string name="alpha_failure_load">Model ya uska context load nahi hua. Device memory check karein aur doosra model try karein.</string>
     <string name="alpha_failure_template">Is runtime mein model ka chat format supported nahi hai. Doosra model try karein.</string>
     <string name="alpha_failure_context">Sawaal aur pichli conversation bahut lambi hai. Chhota sawaal poochhein.</string>
+    <string name="setup_optional">Download zaroori nahi hai. Model aur voice baad mein Settings se set up kar sakte hain.</string>
+    <string name="model_show_integrity">File checksum dikhayein</string>
+    <string name="model_hide_integrity">File checksum chhupayein</string>
+    <string name="chat_warning_short">Jawab unverified hain. Travel ya safety faislon ke liye use na karein. Emergency aur live jaankari ki checks adhoori hain.</string>
+    <string name="chat_safety_details">Safety jaankari</string>
+    <string name="close_details">Band karein</string>
+    <string name="chat_jump_latest">Naye jawab par jaayein</string>
+    <string name="voice_mode_model">Mode: experimental model replies, jab selected model taiyar ho.</string>
+    <string name="voice_mode_local">Mode: sirf limited local checks. Model replies ke liye experimental chat chalu karein.</string>
+    <string name="voice_wait_generation">Voice shuru karne se pehle maujooda jawab poora hone dein ya chat mein rokein.</string>
 </resources>
