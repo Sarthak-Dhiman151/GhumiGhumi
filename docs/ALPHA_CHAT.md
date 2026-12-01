@@ -1,0 +1,17 @@
+# Experimental local text and voice chat
+
+**Debug-build preview only. Not a travel guide, navigation aid, medical adviser, emergency service, or safety-tested release.** The user approved an alpha-only exception for ungrounded generated text and voice. The original SRS and all release blockers remain unchanged. The normal grounded travel-generation gate remains closed.
+
+## Try it
+
+1. On first start or in **Settings → Models & packs**, download and select a model. See `MODEL_CATALOG.md` for model sizes and licensing. Downloads use data and are not bundled.
+2. Open **Chat**, select **Enable experimental chat**, read the warning, and confirm. The selected model is loaded locally for each response, so startup can be slow. Enter a question and tap **Send**. Output is streamed and labelled as an unverified on-device model response. **Stop generation** cancels; model loading may not stop immediately.
+3. For voice, tap the microphone in the Chat composer, download the optional Hindi voice assets if needed, and grant microphone permission. The interface language can be English, Hindi or Hinglish. Speech recognition is Hindi-only, not English or Hinglish; the Piper voice reads the same unverified generated reply after it finishes. It is turn-taking, not full-duplex. Stop, leave chat or background the app to end the session; the existing limits are 8 turns, three minutes and repeated silence.
+
+The opt-in lasts for the visible chat session; questions and replies stay in memory, not in Android intents or a network service. The private, non-exported foreground service verifies the selected file before each load, holds the shared model-file lease during inference, and disposes it after each turn. It cannot guarantee hardware compatibility or performance. The GGUF chat template and small bounded conversation history are used; model output can still be wrong, unsafe, misleading, or in the wrong language. Prompt instructions and keyword filtering are not safety validation.
+
+Emergency and live-information keyword bypasses are retained before model calls, including 112 for detected emergencies; **keyword detection is incomplete** and must not be relied on. No evidence retrieval, factual validation, GPS or authoritative live data is connected to the experimental preview. There are no verified region packs or held-out model evaluations. Inference, streaming, stop, cancellation, memory, microphone, recognition and playback have not been tested on a real phone or with the actual models. Do not claim they work until such tests are completed. Review `LICENCES.md` and `VOICE.md` before distributing any APK; the GPL runtime obligations and Piper voice dataset licence remain unresolved.
+
+## Chat usability and troubleshooting
+
+The persistent composer provides send, stop and voice controls; the status area links to model and voice settings. A model selection change now updates Chat immediately. The app reports missing or invalid files, changed selection, known model-load/template/context failures, memory errors and a generic fallback without displaying raw native errors. A successful build or compatibility check does not prove that downloads, generation, voice recognition or playback work on a phone. These paths still need real-device testing, including microphone permission and interrupted downloads.

@@ -1,5 +1,8 @@
 package org.ghumighumi.llm
 
+/** Model-specific defaults for the pinned alpha catalogue. */
+enum class InferenceProfile { DEFAULT, QWEN3, BHARAT }
+
 /** Native llama.cpp session. After cancel(), discard the session and open a new one. */
 class LocalSession private constructor(private val id: Long) : AutoCloseable {
     @Volatile private var closed = false
@@ -14,13 +17,14 @@ class LocalSession private constructor(private val id: Long) : AutoCloseable {
     override fun close() { closed = true; NativeSessions.nativeClose(id) }
     companion object {
         /** Loads a model on the caller's thread; never call from the UI thread. */
-        fun open(modelPath: String): LocalSession = LocalSession(NativeSessions.nativeOpen(modelPath).also { check(it != 0L) })
+        fun open(modelPath: String, profile: InferenceProfile = InferenceProfile.DEFAULT): LocalSession =
+            LocalSession(NativeSessions.nativeOpen(modelPath, profile.ordinal).also { check(it != 0L) })
     }
 }
 
 internal object NativeSessions {
     init { System.loadLibrary("ghumi_llm") }
-    external fun nativeOpen(path: String): Long
+    external fun nativeOpen(path: String, profile: Int): Long
     external fun nativeGenerate(id: Long, prompt: ByteArray, callback: TokenCallback): Boolean
     external fun nativeCancel(id: Long)
     external fun nativeClose(id: Long)

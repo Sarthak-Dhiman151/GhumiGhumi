@@ -5,89 +5,123 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import java.util.Locale
+import androidx.work.WorkManager
 
+/** Voice mode has its own presentation; closing it stops microphone, output and pending inference. */
 @Composable
-internal fun VoiceControls(model: ChatViewModel) {
+internal fun VoiceControls(model: ChatViewModel, canStart: Boolean, onActive: (Boolean) -> Unit,
+                           onClose: () -> Unit, onOpenModels: () -> Unit,
+                           respond: (String, (VoiceReply?) -> Unit) -> (() -> Unit)) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val currentRespond by rememberUpdatedState(respond)
     val coordinator = remember(context, model) {
-        VoiceCoordinator(SherpaVoiceInput(context), SherpaVoiceOutput(context), AndroidVoiceTimer()) { text ->
-            // Same emergency and live-fact bypass as typed chat. The LLM is not enabled.
-            val decision = ChatRouter.decide(text)
-            model.send(text)
-            val source = context.getString(R.string.source_local_checks) + ". "
-            when (decision) {
-                ChatRouter.Decision.EMERGENCY -> VoiceReply(source + context.getString(R.string.emergency_call) + " " +
-                    context.getString(R.string.medical_disclaimer), endSession = true)
-                ChatRouter.Decision.CHECK_ONLINE -> VoiceReply(source + context.getString(R.string.check_online))
-                ChatRouter.Decision.NO_DATA -> VoiceReply(source + context.getString(R.string.dont_know))
-            }
+        VoiceCoordinator(SherpaVoiceInput(context), SherpaVoiceOutput(context), AndroidVoiceTimer()) { text, complete ->
+            currentRespond(text, complete)
         }
     }
     val phase by coordinator.phase.collectAsState()
     val active = phase in listOf(VoicePhase.LISTENING, VoicePhase.THINKING, VoicePhase.SPEAKING)
+    val workManager = remember { WorkManager.getInstance(context) }
+    val voiceWork by remember { workManager.getWorkInfosForUniqueWorkFlow(VoicePack.WORK) }.collectAsState(initial = emptyList())
+    val ready = remember(voiceWork, context) { VoicePack.ready(context) }
+    val gate = remember { VoicePermissionGate() }
+    var autoStarted by remember { mutableStateOf(false) }
+    LaunchedEffect(active) { onActive(active) }
     fun startIfVisible() {
-        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            val chosen = GuidePreferences.language(context)
-            val actual = if (chosen == "system") context.resources.configuration.locales[0].language else Locale.forLanguageTag(chosen).language
-            if (actual == "hi" && chosen != "hi-Latn") coordinator.start("hi-IN") else coordinator.unavailable()
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) coordinator.start("hi-IN")
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        when (gate.result(granted, lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))) {
+            VoicePermissionGate.Action.START -> startIfVisible()
+            VoicePermissionGate.Action.DENIED -> coordinator.permissionDenied()
+            VoicePermissionGate.Action.NONE -> Unit
         }
     }
-    // Permission results can arrive before ON_RESUME, or after leaving this screen.
-    var permissionPending by remember { mutableStateOf(false) }
-    var startOnResume by remember { mutableStateOf(false) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (permissionPending) {
-            permissionPending = false
-            if (!granted) coordinator.permissionDenied()
-            else if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) startIfVisible()
-            else if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) startOnResume = true
+    fun requestStart() {
+        if (!ready || !canStart) return
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startIfVisible()
+        else { gate.requested(); permission.launch(Manifest.permission.RECORD_AUDIO) }
+    }
+    // Tapping the composer's voice icon is the user's explicit request to start.
+    LaunchedEffect(canStart, ready) {
+        if (!autoStarted && canStart && ready && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            autoStarted = true; requestStart()
         }
     }
     DisposableEffect(lifecycle, coordinator) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_STOP -> { permissionPending = false; startOnResume = false; coordinator.stop() }
-                Lifecycle.Event.ON_RESUME -> if (startOnResume) { startOnResume = false; startIfVisible() }
+                Lifecycle.Event.ON_STOP -> coordinator.stop()
+                Lifecycle.Event.ON_RESUME -> if (gate.resumed() == VoicePermissionGate.Action.START) startIfVisible()
                 else -> Unit
             }
         }
         lifecycle.addObserver(observer)
-        onDispose { permissionPending = false; startOnResume = false; lifecycle.removeObserver(observer); coordinator.close() }
+        onDispose { gate.close(); lifecycle.removeObserver(observer); coordinator.close(); onActive(false) }
     }
-    if (!VoicePack.ready(context)) VoiceSetupCard()
-    InfoCard(Icons.Default.Mic, stringResource(R.string.voice_title), stringResource(R.string.voice_notice), action = {
-        val message = when (phase) {
-            VoicePhase.IDLE -> R.string.voice_idle
-            VoicePhase.LISTENING -> R.string.voice_listening
-            VoicePhase.THINKING -> R.string.voice_waiting
-            VoicePhase.SPEAKING -> R.string.voice_speaking
-            VoicePhase.UNAVAILABLE -> R.string.voice_unavailable
-            VoicePhase.PERMISSION_DENIED -> R.string.voice_permission_denied
-            VoicePhase.ERROR -> R.string.voice_error
-            VoicePhase.FINISHED -> R.string.voice_finished
+    val message = when (phase) {
+        VoicePhase.IDLE -> R.string.voice_idle
+        VoicePhase.LISTENING -> R.string.voice_listening
+        VoicePhase.THINKING -> R.string.voice_waiting
+        VoicePhase.SPEAKING -> R.string.voice_speaking
+        VoicePhase.UNAVAILABLE -> R.string.voice_unavailable
+        VoicePhase.PERMISSION_DENIED -> R.string.voice_permission_denied
+        VoicePhase.ERROR -> R.string.voice_error
+        VoicePhase.FINISHED -> R.string.voice_finished
+    }
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.voice_title), style = MaterialTheme.typography.titleLarge)
+                    IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.voice_close)) }
+                }
+                Spacer(Modifier.height(16.dp))
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(168.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(if (phase == VoicePhase.SPEAKING) Icons.Default.GraphicEq else Icons.Default.Mic,
+                            contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
+                Text(stringResource(message), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.voice_modal_notice), style = MaterialTheme.typography.bodyMedium)
+                if (!ready) VoiceSetupCard()
+                if (!canStart) {
+                    Text(stringResource(R.string.voice_model_needed), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedButton(onClick = onOpenModels) { Text(stringResource(R.string.voice_open_models)) }
+                }
+                if (active) {
+                    Button(onClick = { coordinator.stop() }) {
+                        Icon(Icons.Default.Stop, contentDescription = null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.voice_stop))
+                    }
+                } else {
+                    Button(enabled = ready && canStart, onClick = { autoStarted = true; requestStart() }) {
+                        Icon(Icons.Default.Mic, contentDescription = null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.voice_start))
+                    }
+                }
+            }
         }
-        Text(stringResource(message), style = MaterialTheme.typography.bodyMedium)
-        if (active) {
-            OutlinedButton(onClick = { coordinator.stop() }) { Text(stringResource(R.string.voice_stop)) }
-        } else {
-            Button(onClick = {
-                val chosen = GuidePreferences.language(context)
-                val actual = if (chosen == "system") context.resources.configuration.locales[0].language else Locale.forLanguageTag(chosen).language
-                if (!VoicePack.ready(context) || actual != "hi" || chosen == "hi-Latn") coordinator.unavailable()
-                else if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startIfVisible()
-                else { permissionPending = true; permission.launch(Manifest.permission.RECORD_AUDIO) }
-            }) { Text(stringResource(R.string.voice_start)) }
-        }
-    })
+    }
 }

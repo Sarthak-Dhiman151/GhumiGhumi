@@ -42,8 +42,9 @@ internal class InferenceService : Service() {
     }
 
     private fun openVerifiedModel(stillCurrent: () -> Boolean): GenerationSession {
-        val config = ModelConfig.fromBuild()
-        check(config.isValid())
+        val chosen = ModelSelection.selected(this)
+        val config = chosen?.config ?: ModelConfig.fromBuild()
+        check(config.isValid(if (chosen == null) 800_000_000L else ModelCatalog.MAX_SIZE))
         val file = File(filesDir, "models/${config.sha256}.gguf")
         check(file.isFile && file.length() == config.sizeBytes)
         val digest = MessageDigest.getInstance("SHA-256")

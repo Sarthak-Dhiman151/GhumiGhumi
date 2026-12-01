@@ -12,6 +12,7 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -23,24 +24,43 @@ import kotlin.coroutines.coroutineContext
 /** A checksum-verified model is installed only after the download completes. */
 class ModelDownloadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        val config = ModelConfig.fromBuild()
-        if (!config.isValid()) return@withContext Result.failure()
+        ModelFiles.mutex.withLock { downloadModel() }
+    }
+    private suspend fun downloadModel(): Result {
+        val id = inputData.getString(ModelCatalog.INPUT_ID)
+        // Null supports already-queued work from older versions; arbitrary IDs are rejected.
+        val model = ModelCatalog.find(id)
+        if (id != null && model == null) return Result.failure()
+        val config = model?.config ?: ModelConfig.fromBuild()
+        if (!config.isValid(if (model == null) 800_000_000L else ModelCatalog.MAX_SIZE)) return Result.failure()
+        if (model != null && InferencePolicy.TRAVEL_GENERATION_ENABLED) return Result.failure()
         val dir = File(applicationContext.filesDir, "models")
-        if (!dir.isDirectory && !dir.mkdirs()) return@withContext Result.failure()
+        if (!dir.isDirectory && !dir.mkdirs()) return Result.failure()
         val final = File(dir, "${config.sha256}.gguf")
         val partial = File(dir, "${config.sha256}.partial")
-        try {
+        return try {
             setForeground(foregroundInfo())
-            if (final.isFile && verified(final, config)) return@withContext Result.success()
-            if (final.exists() && !final.delete()) return@withContext Result.failure()
-            if (partial.length() > config.sizeBytes && !partial.delete()) return@withContext Result.failure()
-            if (dir.usableSpace < config.sizeBytes - partial.length()) return@withContext Result.failure()
+            if (final.isFile && verified(final, config)) {
+                coroutineContext.ensureActive()
+                if (model != null) ModelSelection.select(applicationContext, model)
+                return Result.success()
+            }
+            if (inputData.getBoolean(ModelCatalog.VERIFY_ONLY, false)) {
+                if (model != null) ModelSelection.clearIfSelected(applicationContext, model.id)
+                return Result.failure()
+            }
+            if (final.exists() && !final.delete()) return Result.failure()
+            if (model != null) ModelSelection.clearIfSelected(applicationContext, model.id)
+            if (partial.length() > config.sizeBytes && !partial.delete()) return Result.failure()
+            if (dir.usableSpace < config.sizeBytes - partial.length()) return Result.failure()
             download(config, partial)
             if (!verified(partial, config)) {
                 partial.delete()
-                return@withContext Result.failure()
+                return Result.failure()
             }
-            if (!partial.renameTo(final)) return@withContext Result.failure()
+            coroutineContext.ensureActive()
+            if (!partial.renameTo(final)) return Result.failure()
+            if (model != null) ModelSelection.select(applicationContext, model)
             Result.success()
         } catch (_: SecurityException) {
             Result.failure()

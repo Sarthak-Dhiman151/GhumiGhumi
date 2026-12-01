@@ -1,3 +1,5 @@
+> **Current alpha note:** An opt-in debug-only ungrounded text and Hindi voice preview was added after this baseline description. See `ALPHA_CHAT.md` and `MODEL_CATALOG.md` for the current catalogue, service, user-approved exceptions and limitations. The guarded production travel path and release gates remain closed. The older baseline below is historical where it says no UI model integration exists.
+
 # Android architecture
 
 ## Current implementation

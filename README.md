@@ -1,6 +1,6 @@
 # GhumiGhumi — Android travel guide (in development)
 
-This project is planned as an offline-first Android travel guide for Kullu-Manali, Shimla and Rishikesh. The current Android app has an in-app model-download setup, Material 3 five-screen alpha interface, language and appearance settings, a dialer shortcut and local anonymous feedback counts; chat can only return fixed safety-first refusals. A bounded Hindi voice preview is being integrated with locally downloaded sherpa-onnx IndicConformer and Piper models for those fixed responses; it is not uninterrupted model-backed voice chat (see `docs/VOICE.md`). A developer-only benchmark remains available in debug builds. There is no published model configuration, verified region pack or field-test result yet; the existing prerelease APK is a debug-only interface preview. The required real-phone runtime gate has not been passed.
+This project is an offline-first Android travel guide alpha for Kullu-Manali, Shimla and Rishikesh. The debug app offers in-app model downloads, opt-in ungrounded experimental chat and a bounded offline Hindi voice preview. Model replies are unverified and must not be relied on for safety or live travel information. Reviewed regional packs, real-phone model and voice tests, and the release safety gates remain outstanding; see `docs/ALPHA_CHAT.md` and `docs/VOICE.md`.
 
 ## The terms used here
 
@@ -134,6 +134,10 @@ Phase 0 has not been checked on the owner's machine. The Android debug APK and K
 
 ## Alpha preview
 
-The latest branch can build an **alpha.4 CI test artifact** with the experimental Hindi voice pipeline. It is not a cleared public release: review the GPL runtime obligations and the Hindi voice dataset’s non-commercial licence in `docs/ALPHA_04_BUILD_NOTES.md` and `docs/LICENCES.md` first. The prior public release is alpha.3.
+The latest branch can build an **alpha.5 CI test artifact** with detailed model and app settings and the experimental Hindi voice pipeline. It is not a cleared public release: review the GPL runtime obligations and the Hindi voice dataset’s non-commercial licence in `docs/ALPHA_05_BUILD_NOTES.md` and `docs/LICENCES.md` first. The prior public release is alpha.3.
 
 [Download the debug-only alpha.3 prerelease](https://github.com/Sarthak-Dhiman151/GhumiGhumi/releases/tag/v0.3.0-alpha.3). It is an interface and voice preview, **not** a working offline guide. Read the release notes before installing; never rely on it for travel or emergencies. Debug signing keys can differ between builds: uninstalling an older app deletes its locally saved pins and settings.
+
+### Model choices (experimental)
+
+The startup screen and Settings offer three user-selected, in-app model downloads; see `docs/MODEL_CATALOG.md` for sizes, licences, the SRS exception, and current limitations. A selected model can run a fixed local compatibility test or an opt-in, debug-only ungrounded text and Hindi voice preview; see `docs/ALPHA_CHAT.md`. Grounded travel generation remains disabled pending the evidence and safety gates. Real model and phone testing remains outstanding.

@@ -15,6 +15,10 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('[0-9a-f]{40}', config)
         self.assertIn('[0-9a-f]{64}', config)
         self.assertIn('800_000_000L', config)
+        catalog = (JAVA / 'ModelCatalog.kt').read_text()
+        self.assertIn('1_117_320_512L', catalog)
+        self.assertIn('ModelCatalog.find(id)', worker)
+        self.assertIn('ModelCatalog.VERIFY_ONLY', worker)
         self.assertIn('MessageDigest.getInstance("SHA-256")', worker)
         self.assertIn('Content-Range', worker)
         self.assertIn('partial.renameTo(final)', worker)
@@ -46,8 +50,79 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('maxWidth >= 600.dp', main)
         self.assertIn('R.string.chat_unavailable', chat)
         self.assertIn('R.string.source_local_checks', chat)
-        self.assertIn('VoiceControls(model)', chat)
+        self.assertIn('VoiceControls(model,', chat)
         self.assertIn('Intent.ACTION_DIAL', chat)
+
+    def test_settings_model_actions_preserve_download_and_safety_boundaries(self) -> None:
+        settings = (JAVA / 'ModelSettingsCard.kt').read_text()
+        files = (JAVA / 'ModelFiles.kt').read_text()
+        download = (JAVA / 'ModelDownloadWorker.kt').read_text()
+        removal = (JAVA / 'ModelRemovalWorker.kt').read_text()
+        screen = (JAVA / 'ExploreScreens.kt').read_text()
+        main = (JAVA / 'MainActivity.kt').read_text()
+        self.assertIn('ScrollableTabRow(', screen)
+        self.assertIn('selectableGroup()', screen)
+        self.assertIn('ModelFiles.verify(', settings)
+        self.assertIn('ExistingWorkPolicy.KEEP', settings)
+        self.assertIn('ModelFiles.mutex.withLock', download)
+        self.assertIn('ModelFiles.mutex.withLock', removal)
+        self.assertIn('generationEnabled) return false', files)
+        self.assertIn('model_present_unverified', settings)
+        self.assertIn('R.string.model_repair', settings)
+        self.assertIn('ModelSettingsCard()', main)
+        self.assertIn('ModelSettingsCard()', screen)
+        self.assertIn('verifyOnly = true', settings)
+        self.assertIn('ModelProbeService', settings)
+        self.assertNotIn('NativeRunner', settings)
+        for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
+            strings = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
+            names = {entry.attrib.get('name') for entry in strings}
+            for name in ('settings_models_tab', 'settings_app_tab', 'settings_info_tab',
+                         'model_gate_detail', 'model_verify', 'model_remove', 'model_repair'):
+                self.assertIn(name, names)
+
+    def test_catalog_probe_cannot_receive_or_show_user_questions(self) -> None:
+        probe = (JAVA / 'ModelProbeService.kt').read_text()
+        self.assertIn('ModelFiles.mutex.withLock', probe)
+        self.assertIn('ModelFiles.verify(', probe)
+        self.assertIn('LocalSession.open(', probe)
+        self.assertIn('Say hello in one sentence', probe)
+        self.assertNotIn('getStringExtra("prompt")', probe)
+        self.assertNotIn('bytes.toString(', probe)
+        self.assertIn('session?.cancel()', probe)
+        manifest = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
+        attr = '{http://schemas.android.com/apk/res/android}'
+        service = next(s for s in manifest.find('application').findall('service')
+                       if s.attrib.get(attr + 'name') == '.ModelProbeService')
+        self.assertEqual(service.attrib[attr + 'exported'], 'false')
+
+    def test_alpha_chat_is_debug_only_opt_in_and_local(self) -> None:
+        service = (JAVA / 'AlphaChatService.kt').read_text()
+        screen = (JAVA / 'ChatScreen.kt').read_text()
+        viewmodel = (JAVA / 'ChatViewModel.kt').read_text()
+        connection = (JAVA / 'AlphaChatConnection.kt').read_text()
+        voice = (JAVA / 'VoiceCoordinator.kt').read_text()
+        self.assertIn('if (!BuildConfig.DEBUG || busy', service)
+        self.assertIn('ModelFiles.mutex.withLock', service)
+        self.assertIn('ModelFiles.verify(', service)
+        self.assertIn('LocalSession.open(', service)
+        self.assertNotIn('getStringExtra', service)
+        self.assertIn('AlertDialog(', screen)
+        self.assertIn('R.string.alpha_chat_source', screen)
+        self.assertIn('ChatRouter.decide(text) != ChatRouter.Decision.NO_DATA', viewmodel)
+        self.assertIn('connection.disconnect()', screen)
+        self.assertIn('startForegroundService', connection)
+        self.assertIn('cancelResponse?.invoke()', voice)
+        root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
+        attr = '{http://schemas.android.com/apk/res/android}'
+        target = next(s for s in root.find('application').findall('service')
+                      if s.attrib.get(attr + 'name') == '.AlphaChatService')
+        self.assertEqual('false', target.attrib[attr + 'exported'])
+        for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
+            strings = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
+            names = {entry.attrib.get('name') for entry in strings}
+            for key in ('alpha_chat_warning', 'alpha_chat_source', 'alpha_voice_prefix', 'alpha_chat_stop'):
+                self.assertIn(key, names)
 
     def test_saved_pins_remain_local_and_are_user_added(self) -> None:
         store = (JAVA / 'SavedPins.kt').read_text()
