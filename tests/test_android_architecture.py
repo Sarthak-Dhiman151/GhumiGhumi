@@ -50,7 +50,7 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('maxWidth >= 600.dp', main)
         self.assertIn('R.string.chat_unavailable', chat)
         self.assertIn('R.string.source_local_checks', chat)
-        self.assertIn('VoiceControls(model)', chat)
+        self.assertIn('VoiceControls(model,', chat)
         self.assertIn('Intent.ACTION_DIAL', chat)
 
     def test_settings_model_actions_preserve_download_and_safety_boundaries(self) -> None:
@@ -95,6 +95,34 @@ class AndroidArchitectureTest(unittest.TestCase):
         service = next(s for s in manifest.find('application').findall('service')
                        if s.attrib.get(attr + 'name') == '.ModelProbeService')
         self.assertEqual(service.attrib[attr + 'exported'], 'false')
+
+    def test_alpha_chat_is_debug_only_opt_in_and_local(self) -> None:
+        service = (JAVA / 'AlphaChatService.kt').read_text()
+        screen = (JAVA / 'ChatScreen.kt').read_text()
+        viewmodel = (JAVA / 'ChatViewModel.kt').read_text()
+        connection = (JAVA / 'AlphaChatConnection.kt').read_text()
+        voice = (JAVA / 'VoiceCoordinator.kt').read_text()
+        self.assertIn('if (!BuildConfig.DEBUG || busy', service)
+        self.assertIn('ModelFiles.mutex.withLock', service)
+        self.assertIn('ModelFiles.verify(', service)
+        self.assertIn('LocalSession.open(', service)
+        self.assertNotIn('getStringExtra', service)
+        self.assertIn('AlertDialog(', screen)
+        self.assertIn('R.string.alpha_chat_source', screen)
+        self.assertIn('ChatRouter.decide(text) != ChatRouter.Decision.NO_DATA', viewmodel)
+        self.assertIn('connection.disconnect()', screen)
+        self.assertIn('startForegroundService', connection)
+        self.assertIn('cancelResponse?.invoke()', voice)
+        root = ET.parse(ROOT / 'android/app/src/main/AndroidManifest.xml').getroot()
+        attr = '{http://schemas.android.com/apk/res/android}'
+        target = next(s for s in root.find('application').findall('service')
+                      if s.attrib.get(attr + 'name') == '.AlphaChatService')
+        self.assertEqual('false', target.attrib[attr + 'exported'])
+        for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
+            strings = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
+            names = {entry.attrib.get('name') for entry in strings}
+            for key in ('alpha_chat_warning', 'alpha_chat_source', 'alpha_voice_prefix', 'alpha_chat_stop'):
+                self.assertIn(key, names)
 
     def test_saved_pins_remain_local_and_are_user_added(self) -> None:
         store = (JAVA / 'SavedPins.kt').read_text()

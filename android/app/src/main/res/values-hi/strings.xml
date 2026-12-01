@@ -28,7 +28,7 @@
     <string name="nav_map">नक्शा</string>
     <string name="nav_safety">सुरक्षा</string>
     <string name="nav_settings">सेटिंग</string>
-    <string name="chat_unavailable">चैट अभी तैयार नहीं है। सत्यापित क्षेत्र पैक, सुरक्षित रूटिंग और मॉडल जोड़ना बाकी है। यात्रा सलाह के लिए इस ऐप पर निर्भर न रहें।</string>
+    <string name="chat_unavailable">सामान्य यात्रा गाइड तैयार नहीं है: समीक्षित क्षेत्र पैक और प्रमाण-आधारित जवाब उपलब्ध नहीं हैं। यात्रा सलाह के लिए ऐप पर निर्भर न रहें।</string>
     <string name="source_offline">स्रोत: ऑफ़लाइन डेटा (अभी उपलब्ध नहीं)</string>
     <string name="nearby_unavailable">सत्यापित क्षेत्र पैक और स्थान उपलब्ध होने पर आसपास की जगहें यहाँ दिखेंगी।</string>
     <string name="map_unavailable">ऑफ़लाइन नक्शे अभी उपलब्ध या इंस्टॉल नहीं हैं।</string>
@@ -102,7 +102,7 @@
     <string name="inference_channel">डिवाइस पर इन्फ़रेंस</string>
     <string name="inference_notification">इस डिवाइस पर प्रक्रिया जारी है</string>
     <string name="voice_title">आवाज़ पूर्वावलोकन</string>
-    <string name="voice_notice">केवल हिंदी आवाज़ पूर्वावलोकन इस डिवाइस पर डाउनलोड किए गए IndicConformer और Piper मॉडल इस्तेमाल करता है। सेटिंग में हिंदी चुनें। माइक्रोफ़ोन सिर्फ़ आवाज़ सत्र में इस्तेमाल होता है। यह तय उत्तर देता है, LLM उत्तर नहीं। चैट छोड़ने पर, 8 बारी या 3 मिनट बाद बंद होता है।</string>
+    <string name="voice_notice">केवल हिंदी आवाज़ पूर्वावलोकन इस डिवाइस पर डाउनलोड किए गए IndicConformer और Piper इस्तेमाल करता है; सेटिंग में हिंदी चुनें। प्रयोगात्मक चैट चालू होने पर यह असत्यापित मॉडल जवाब बोलता है। माइक्रोफ़ोन केवल आवाज़ सत्र में चलता है। चैट छोड़ने पर, 8 बारी या 3 मिनट बाद सत्र रुकता है।</string>
     <string name="voice_idle">माइक्रोफ़ोन बंद है।</string>
     <string name="voice_listening">माइक्रोफ़ोन चालू · सुन रहा है</string>
     <string name="voice_waiting">अगली बारी तैयार · माइक्रोफ़ोन बंद</string>
@@ -127,7 +127,7 @@
     <string name="settings_models_tab">मॉडल और पैक</string>
     <string name="settings_app_tab">ऐप</string>
     <string name="settings_info_tab">गोपनीयता और जानकारी</string>
-    <string name="model_gate_detail">मॉडल डाउनलोड और परीक्षण कर सकते हैं, लेकिन प्रमाण, रूटिंग और सुरक्षा जाँच पूरी होने तक उससे यात्रा जवाब बंद हैं। चैट अभी तय जवाब देती है।</string>
+    <string name="model_gate_detail">सत्यापित यात्रा जवाब उपलब्ध नहीं हैं। अलग से चालू होने वाली डिबग चैट बिना प्रमाण के असत्यापित जवाब दे सकती है; यात्रा या सुरक्षा के लिए उन पर निर्भर न रहें।</string>
     <string name="model_file_name">फ़ाइल: %1$s</string>
     <string name="model_source_detail">स्रोत: डेवलपर द्वारा तय Hugging Face संशोधन। इस बिल्ड में एक कॉन्फ़िगर किया गया मॉडल है।</string>
     <string name="model_hash_label">अपेक्षित SHA-256</string>
@@ -168,4 +168,23 @@
     <string name="model_probe_passed">स्थानीय इंजन ने परीक्षण आउटपुट बनाया। यात्रा जवाब अभी उपलब्ध नहीं हैं।</string>
     <string name="model_probe_failed">मॉडल परीक्षण विफल हुआ। फ़ाइल, उपलब्ध मेमोरी और डिवाइस संगतता जाँचकर फिर कोशिश करें।</string>
     <string name="model_probe_cancelled">मॉडल परीक्षण रोक दिया गया।</string>
+    <string name="alpha_chat_title">प्रयोगात्मक मॉडल चैट</string>
+    <string name="alpha_chat_warning">अल्फ़ा पूर्वावलोकन: जवाब सत्यापित स्रोतों के बिना बनते हैं और गलत या असुरक्षित हो सकते हैं। यात्रा, सड़क, मौसम, चिकित्सा या आपात निर्णयों के लिए इनका उपयोग न करें। आपात और ताज़ा जानकारी के शब्दों की जाँच अधूरी है। आवाज़ भी यही असत्यापित पाठ पढ़ती है।</string>
+    <string name="alpha_chat_enable">प्रयोगात्मक चैट चालू करें</string>
+    <string name="alpha_chat_disable">प्रयोगात्मक चैट बंद करें</string>
+    <string name="alpha_chat_accept">समझ गया, चालू करें</string>
+    <string name="alpha_chat_cancel">अभी नहीं</string>
+    <string name="alpha_chat_no_model">पहले सेटिंग में मॉडल डाउनलोड करके चुनें।</string>
+    <string name="alpha_chat_connection_error">स्थानीय सेवा शुरू नहीं हुई। पूर्वावलोकन बंद करके फिर कोशिश करें।</string>
+    <string name="alpha_chat_connecting">स्थानीय मॉडल सेवा शुरू हो रही है…</string>
+    <string name="alpha_chat_model_selected">चुना गया: %1$s। हर जवाब के लिए मॉडल लोड होता है।</string>
+    <string name="alpha_chat_source">असत्यापित ऑन-डिवाइस मॉडल: %1$s</string>
+    <string name="alpha_chat_loading">मॉडल की जाँच और लोडिंग हो रही है…</string>
+    <string name="alpha_chat_generating">जवाब बन रहा है…</string>
+    <string name="alpha_chat_stopping">रुक रहा है; मॉडल लोडिंग खत्म होने में समय लग सकता है…</string>
+    <string name="alpha_chat_stopped">रोक दिया गया; ऊपर का पाठ अधूरा है।</string>
+    <string name="alpha_chat_failed">जवाब नहीं बना। चुना मॉडल, डिवाइस की मेमोरी और संगतता जाँचें या छोटा सवाल पूछें।</string>
+    <string name="alpha_chat_stop">जवाब बनाना रोकें</string>
+    <string name="alpha_chat_notification">प्रयोगात्मक स्थानीय मॉडल चैट चालू है</string>
+    <string name="alpha_voice_prefix">असत्यापित मॉडल जवाब।</string>
 </resources>

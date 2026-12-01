@@ -17,25 +17,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.Locale
 
 @Composable
-internal fun VoiceControls(model: ChatViewModel) {
+internal fun VoiceControls(model: ChatViewModel, canStart: Boolean, onActive: (Boolean) -> Unit,
+                           respond: (String, (VoiceReply?) -> Unit) -> (() -> Unit)) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val currentRespond by rememberUpdatedState(respond)
     val coordinator = remember(context, model) {
-        VoiceCoordinator(SherpaVoiceInput(context), SherpaVoiceOutput(context), AndroidVoiceTimer()) { text ->
-            // Same emergency and live-fact bypass as typed chat. The LLM is not enabled.
-            val decision = ChatRouter.decide(text)
-            model.send(text)
-            val source = context.getString(R.string.source_local_checks) + ". "
-            when (decision) {
-                ChatRouter.Decision.EMERGENCY -> VoiceReply(source + context.getString(R.string.emergency_call) + " " +
-                    context.getString(R.string.medical_disclaimer), endSession = true)
-                ChatRouter.Decision.CHECK_ONLINE -> VoiceReply(source + context.getString(R.string.check_online))
-                ChatRouter.Decision.NO_DATA -> VoiceReply(source + context.getString(R.string.dont_know))
-            }
+        VoiceCoordinator(SherpaVoiceInput(context), SherpaVoiceOutput(context), AndroidVoiceTimer()) { text, complete ->
+            currentRespond(text, complete)
         }
     }
     val phase by coordinator.phase.collectAsState()
     val active = phase in listOf(VoicePhase.LISTENING, VoicePhase.THINKING, VoicePhase.SPEAKING)
+    LaunchedEffect(active) { onActive(active) }
     fun startIfVisible() {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             val chosen = GuidePreferences.language(context)
@@ -81,7 +75,7 @@ internal fun VoiceControls(model: ChatViewModel) {
         if (active) {
             OutlinedButton(onClick = { coordinator.stop() }) { Text(stringResource(R.string.voice_stop)) }
         } else {
-            Button(onClick = {
+            Button(enabled = canStart, onClick = {
                 val chosen = GuidePreferences.language(context)
                 val actual = if (chosen == "system") context.resources.configuration.locales[0].language else Locale.forLanguageTag(chosen).language
                 if (!VoicePack.ready(context) || actual != "hi" || chosen == "hi-Latn") coordinator.unavailable()

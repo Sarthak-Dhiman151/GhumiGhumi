@@ -27,7 +27,7 @@ internal class VoiceCoordinator(
     private val input: VoiceInput,
     private val output: VoiceOutput,
     private val timer: VoiceTimer,
-    private val respond: (String) -> VoiceReply,
+    private val respond: (String, (VoiceReply?) -> Unit) -> (() -> Unit),
 ) {
     private val mutablePhase = MutableStateFlow(VoicePhase.IDLE)
     val phase = mutablePhase.asStateFlow()
@@ -39,6 +39,7 @@ internal class VoiceCoordinator(
     private var language = "en-IN"
     private var cancelRestart: (() -> Unit)? = null
     private var cancelDeadline: (() -> Unit)? = null
+    private var cancelResponse: (() -> Unit)? = null
 
     fun start(languageTag: String) {
         if (active) return
@@ -71,16 +72,23 @@ internal class VoiceCoordinator(
             turns++
             mutablePhase.value = VoicePhase.THINKING
             input.stop()
-            val reply = try { respond(text) } catch (_: Exception) { finish(VoicePhase.ERROR); return@result }
-            if (reply.text.isBlank()) { finish(VoicePhase.ERROR); return@result }
-            mutablePhase.value = VoicePhase.SPEAKING
-            try { output.speak(reply.text, language, onDone = done@{
-                if (!current(session) || operation != request || mutablePhase.value != VoicePhase.SPEAKING) return@done
-                output.stop()
-                if (reply.endSession || turns >= MAX_TURNS) finish(VoicePhase.FINISHED)
-                else scheduleListen(session)
-            }, onError = { if (current(session) && operation == request && mutablePhase.value == VoicePhase.SPEAKING) finish(VoicePhase.UNAVAILABLE) })
-            } catch (_: Exception) { finish(VoicePhase.UNAVAILABLE) }
+            try {
+                val cancel = respond(text, reply@{ reply ->
+                    if (!current(session) || operation != request || mutablePhase.value != VoicePhase.THINKING) return@reply
+                    cancelResponse = null
+                    if (reply == null || reply.text.isBlank()) { finish(VoicePhase.ERROR); return@reply }
+                    mutablePhase.value = VoicePhase.SPEAKING
+                    try { output.speak(reply.text, language, onDone = done@{
+                        if (!current(session) || operation != request || mutablePhase.value != VoicePhase.SPEAKING) return@done
+                        output.stop()
+                        if (reply.endSession || turns >= MAX_TURNS) finish(VoicePhase.FINISHED)
+                        else scheduleListen(session)
+                    }, onError = { if (current(session) && operation == request && mutablePhase.value == VoicePhase.SPEAKING) finish(VoicePhase.UNAVAILABLE) })
+                    } catch (_: Exception) { finish(VoicePhase.UNAVAILABLE) }
+                })
+                if (current(session) && operation == request && mutablePhase.value == VoicePhase.THINKING) cancelResponse = cancel
+                else if (!current(session)) cancel()
+            } catch (_: Exception) { finish(VoicePhase.ERROR) }
         }, onError = { error -> onInputError(session, request, error) })
         } catch (_: Exception) { finish(VoicePhase.UNAVAILABLE) }
     }
@@ -113,6 +121,7 @@ internal class VoiceCoordinator(
     private fun stopResources() {
         cancelRestart?.invoke(); cancelRestart = null
         cancelDeadline?.invoke(); cancelDeadline = null
+        cancelResponse?.invoke(); cancelResponse = null
         input.stop()
         output.stop()
     }

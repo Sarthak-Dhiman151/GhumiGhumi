@@ -32,7 +32,9 @@ class VoiceCoordinatorTest {
     }
     private class Fixture {
         val input = FakeInput(); val output = FakeOutput(); val timer = FakeTimer()
-        val coordinator = VoiceCoordinator(input, output, timer) { VoiceReply("fixed response", it == "emergency") }
+        val coordinator = VoiceCoordinator(input, output, timer) { text, done ->
+            done(VoiceReply("fixed response", text == "emergency")); {}
+        }
     }
     @Test fun listeningStopsBeforeSpeakingAndResumesOnlyAfterOutput() {
         val f = Fixture(); f.coordinator.start("en-IN"); assertTrue(f.input.listening)
@@ -78,6 +80,26 @@ class VoiceCoordinatorTest {
         }
         assertEquals(VoicePhase.FINISHED, f.coordinator.phase.value)
         assertFalse(f.input.listening)
+    }
+    @Test fun asyncResponseWaitsAndStopCancelsAndRejectsLateReply() {
+        val input = FakeInput(); val output = FakeOutput(); val timer = FakeTimer()
+        var completion: ((VoiceReply?) -> Unit)? = null
+        var cancelled = false
+        val coordinator = VoiceCoordinator(input, output, timer) { _, done -> completion = done; { cancelled = true } }
+        coordinator.start("hi-IN"); input.result!!("hello")
+        assertEquals(VoicePhase.THINKING, coordinator.phase.value); assertFalse(output.speaking)
+        coordinator.stop(); assertTrue(cancelled)
+        completion!!(VoiceReply("late")); assertFalse(output.speaking)
+        assertEquals(VoicePhase.IDLE, coordinator.phase.value)
+    }
+    @Test fun asyncResponseSpeaksOnlyAfterCompletion() {
+        val input = FakeInput(); val output = FakeOutput(); val timer = FakeTimer()
+        var completion: ((VoiceReply?) -> Unit)? = null
+        val coordinator = VoiceCoordinator(input, output, timer) { _, done -> completion = done; {} }
+        coordinator.start("hi-IN"); input.result!!("hello")
+        assertFalse(input.listening); assertFalse(output.speaking)
+        completion!!(VoiceReply("answer")); assertTrue(output.speaking)
+        assertEquals(VoicePhase.SPEAKING, coordinator.phase.value)
     }
     @Test fun permissionDenialStopsBothDevices() {
         val f = Fixture(); f.coordinator.start("en-IN"); f.coordinator.permissionDenied()

@@ -21,6 +21,7 @@ using Batch = std::unique_ptr<llama_batch_ext, decltype(&llama_batch_ext_free)>;
 constexpr int kContext = 1024, kReply = 120, kMaxBytes = 16384;
 struct Session {
     std::atomic<bool> cancelled{false};
+    int profile = 0;
     std::mutex generation;
     Model model{nullptr, llama_model_free};
     Context ctx{nullptr, llama_free};
@@ -66,7 +67,8 @@ std::string format_prompt(const llama_model *model, const std::string &content) 
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_org_ghumighumi_llm_NativeSessions_nativeOpen(JNIEnv *env, jobject, jstring path) {
+Java_org_ghumighumi_llm_NativeSessions_nativeOpen(JNIEnv *env, jobject, jstring path, jint profile) {
+    if (profile < 0 || profile > 2) { fail(env, "Invalid inference profile"); return 0; }
     if (!path) { fail(env, "Missing model path"); return 0; }
     const char *chars = env->GetStringUTFChars(path, nullptr);
     if (!chars) return 0;
@@ -75,6 +77,7 @@ Java_org_ghumighumi_llm_NativeSessions_nativeOpen(JNIEnv *env, jobject, jstring 
     try {
         ghumi_initialize_backend();
         auto session = std::make_shared<Session>();
+        session->profile = profile;
         auto model_params = llama_model_default_params();
         model_params.n_gpu_layers = 0;
         session->model.reset(llama_model_load_from_file(model_path.c_str(), model_params));
@@ -108,7 +111,9 @@ Java_org_ghumighumi_llm_NativeSessions_nativeGenerate(JNIEnv *env, jobject, jlon
         env->GetByteArrayRegion(bytes, 0, size, reinterpret_cast<jbyte *>(&content[0]));
         if (env->ExceptionCheck()) return JNI_FALSE;
         if (content.find('\0') != std::string::npos) throw std::runtime_error("NUL in input");
-        const auto formatted = format_prompt(session->model.get(), content);
+        auto formatted = format_prompt(session->model.get(), content);
+        // llama.cpp detects the Qwen3 template as ChatML; explicitly request non-thinking output.
+        if (session->profile == 1) formatted += "<think>\n\n</think>\n\n";
         const llama_vocab *vocab = llama_model_get_vocab(session->model.get());
         const int result = llama_tokenize(vocab, formatted.data(), formatted.size(), nullptr, 0, true, true);
         if (result >= 0 || result == std::numeric_limits<int>::min()) throw std::runtime_error("Tokenization failed");
@@ -122,7 +127,18 @@ Java_org_ghumighumi_llm_NativeSessions_nativeGenerate(JNIEnv *env, jobject, jlon
         llama_memory_clear(llama_get_memory(session->ctx.get()), true);
         Sampler sampler(llama_sampler_chain_init(llama_sampler_chain_default_params()), llama_sampler_free);
         if (!sampler) throw std::runtime_error("Sampler unavailable");
-        llama_sampler_chain_add(sampler.get(), llama_sampler_init_greedy());
+        if (session->profile == 1 || session->profile == 2) {
+            // Qwen3 non-thinking and Bharat card defaults; these are not quality/safety guarantees.
+            const bool qwen = session->profile == 1;
+            llama_sampler_chain_add(sampler.get(), llama_sampler_init_penalties(
+                llama_vocab_n_tokens(vocab), 64, qwen ? 1.0f : 1.25f, 0.0f, qwen ? 1.5f : 0.0f));
+            llama_sampler_chain_add(sampler.get(), llama_sampler_init_top_k(20));
+            llama_sampler_chain_add(sampler.get(), llama_sampler_init_top_p(qwen ? 0.8f : 0.85f, 1));
+            llama_sampler_chain_add(sampler.get(), llama_sampler_init_temp(qwen ? 0.7f : 0.3f));
+            llama_sampler_chain_add(sampler.get(), llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+        } else {
+            llama_sampler_chain_add(sampler.get(), llama_sampler_init_greedy());
+        }
         Batch batch(llama_batch_ext_init(session->ctx.get()), llama_batch_ext_free);
         if (!batch) throw std::runtime_error("Batch unavailable");
         set_batch(batch.get(), tokens, 0);

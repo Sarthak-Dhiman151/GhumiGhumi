@@ -28,7 +28,7 @@
     <string name="nav_map">Map</string>
     <string name="nav_safety">Safety</string>
     <string name="nav_settings">Settings</string>
-    <string name="chat_unavailable">Chat abhi taiyar nahi hai. Verified region pack, safe routing aur model integration abhi baaki hain. Travel advice ke liye is app par nirbhar na rahein.</string>
+    <string name="chat_unavailable">Normal travel guide taiyar nahi hai: reviewed region packs aur source-based answers nahi hain. Travel advice ke liye app par nirbhar na rahein.</string>
     <string name="source_offline">Source: offline data (abhi available nahi)</string>
     <string name="nearby_unavailable">Verified region pack aur location milne par aaspaas ki jagah yahaan dikhegi.</string>
     <string name="map_unavailable">Offline maps abhi available ya installed nahi hain.</string>
@@ -102,7 +102,7 @@
     <string name="inference_channel">On-device inference</string>
     <string name="inference_notification">Is device par processing chal rahi hai</string>
     <string name="voice_title">Voice preview</string>
-    <string name="voice_notice">Sirf Hindi voice preview is device par downloaded IndicConformer aur Piper models use karta hai. Settings mein Hindi select karein. Microphone sirf voice session mein use hota hai. Is preview mein fixed jawaab hain, LLM jawaab nahi. Chat chhodne par, 8 turns ya 3 minute baad band hota hai.</string>
+    <string name="voice_notice">Sirf Hindi voice preview device par downloaded IndicConformer aur Piper files use karta hai; Settings mein Hindi select karein. Experimental chat chalu hone par yeh unverified model responses bolta hai. Microphone sirf voice session mein chalta hai. Chat chhodne par, 8 turns ya 3 minute baad session rukta hai.</string>
     <string name="voice_idle">Microphone band hai.</string>
     <string name="voice_listening">Microphone on · sun raha hai</string>
     <string name="voice_waiting">Agli baari taiyar · microphone band</string>
@@ -127,7 +127,7 @@
     <string name="settings_models_tab">Models aur packs</string>
     <string name="settings_app_tab">App</string>
     <string name="settings_info_tab">Privacy aur jankari</string>
-    <string name="model_gate_detail">Model download aur test kar sakte hain, lekin evidence, routing aur safety checks poore hone tak generated travel answers band hain. Chat abhi fixed responses deti hai.</string>
+    <string name="model_gate_detail">Verified travel answers available nahi hain. Alag se chalu hone wali debug chat bina evidence ke unverified responses bana sakti hai; travel ya safety ke liye un par bharosa na karein.</string>
     <string name="model_file_name">File: %1$s</string>
     <string name="model_source_detail">Source: developer ne Hugging Face revision fix kiya hai. Is build mein ek configured model hai.</string>
     <string name="model_hash_label">Expected SHA-256</string>
@@ -168,4 +168,23 @@
     <string name="model_probe_passed">Local engine ne test output banaya. Travel answers abhi available nahi hain.</string>
     <string name="model_probe_failed">Model test fail hua. File, available memory aur device compatibility check karke phir koshish karein.</string>
     <string name="model_probe_cancelled">Model test rok diya gaya.</string>
+    <string name="alpha_chat_title">Experimental model chat</string>
+    <string name="alpha_chat_warning">Alpha preview: responses verified sources ke bina bante hain aur galat ya unsafe ho sakte hain. Travel, road, weather, medical ya emergency decisions ke liye inka use na karein. Emergency aur current information keyword checks incomplete hain. Voice bhi yahi unverified text padhti hai.</string>
+    <string name="alpha_chat_enable">Experimental chat chalu karein</string>
+    <string name="alpha_chat_disable">Experimental chat band karein</string>
+    <string name="alpha_chat_accept">Samajh gaya, chalu karein</string>
+    <string name="alpha_chat_cancel">Abhi nahi</string>
+    <string name="alpha_chat_no_model">Pehle Settings mein model download karke select karein.</string>
+    <string name="alpha_chat_connection_error">Local service shuru nahi hui. Preview band karke phir koshish karein.</string>
+    <string name="alpha_chat_connecting">Local model service shuru ho rahi hai…</string>
+    <string name="alpha_chat_model_selected">Selected: %1$s. Har response ke liye model load hota hai.</string>
+    <string name="alpha_chat_source">Unverified on-device model: %1$s</string>
+    <string name="alpha_chat_loading">Model check aur load ho raha hai…</string>
+    <string name="alpha_chat_generating">Response ban raha hai…</string>
+    <string name="alpha_chat_stopping">Ruk raha hai; model loading khatam hone mein waqt lag sakta hai…</string>
+    <string name="alpha_chat_stopped">Rok diya gaya; upar ka text incomplete hai.</string>
+    <string name="alpha_chat_failed">Response nahi bana. Selected model, device memory aur compatibility check karein ya chhota sawaal poochein.</string>
+    <string name="alpha_chat_stop">Generation rokein</string>
+    <string name="alpha_chat_notification">Experimental local model chat active hai</string>
+    <string name="alpha_voice_prefix">Unverified model response.</string>
 </resources>

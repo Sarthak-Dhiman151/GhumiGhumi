@@ -140,4 +140,4 @@ The latest branch can build an **alpha.5 CI test artifact** with detailed model 
 
 ### Model choices (experimental)
 
-The startup screen and Settings offer three user-selected, in-app model downloads; see `docs/MODEL_CATALOG.md` for sizes, licences, the SRS exception, and current limitations. A selected model can run a fixed local compatibility test, but travel generation is still disabled pending the evidence and safety gates. Real model and phone testing remains outstanding.
+The startup screen and Settings offer three user-selected, in-app model downloads; see `docs/MODEL_CATALOG.md` for sizes, licences, the SRS exception, and current limitations. A selected model can run a fixed local compatibility test or an opt-in, debug-only ungrounded text and Hindi voice preview; see `docs/ALPHA_CHAT.md`. Grounded travel generation remains disabled pending the evidence and safety gates. Real model and phone testing remains outstanding.
