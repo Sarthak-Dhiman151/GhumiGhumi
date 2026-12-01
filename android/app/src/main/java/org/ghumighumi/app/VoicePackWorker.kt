@@ -12,8 +12,8 @@ import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
-import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -23,14 +23,19 @@ import java.security.MessageDigest
 import kotlin.coroutines.coroutineContext
 
 /** User-started, resumable and checksum-verified voice asset installation. */
+internal object VoiceInstallLock { val mutex = Mutex() }
+
 internal class VoicePackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        if (VoicePack.ready(applicationContext)) return@withContext Result.success()
+        VoiceInstallLock.mutex.withLock { install() }
+    }
+    private suspend fun install(): Result {
+        if (VoicePack.ready(applicationContext)) return Result.success()
         val parent = File(applicationContext.filesDir, "voice")
         val scratch = File(parent, "download-v1")
         val stage = File(parent, "stage-v1")
         val target = VoicePack.dir(applicationContext)
-        try {
+        return try {
             if (!scratch.isDirectory && !scratch.mkdirs()) throw IOException("Cannot create voice directory")
             setForeground(notification())
             var base = 0L
@@ -48,9 +53,10 @@ internal class VoicePackWorker(context: Context, params: WorkerParameters) : Cor
             if (target.exists()) throw IOException("Existing voice pack needs manual recovery")
             stage.deleteRecursively()
             if (!stage.mkdirs()) throw IOException("Cannot create staging directory")
-            File(scratch, "asr.onnx").copyTo(File(stage, "asr.onnx"))
-            File(scratch, "asr-tokens.txt").copyTo(File(stage, "asr-tokens.txt"))
-            extract(File(scratch, "piper.tar.bz2"), stage)
+            copyCancellable(File(scratch, "asr.onnx"), File(stage, "asr.onnx"))
+            copyCancellable(File(scratch, "asr-tokens.txt"), File(stage, "asr-tokens.txt"))
+            val job = coroutineContext
+            VoiceArchiveExtractor.extract(File(scratch, "piper.tar.bz2"), stage) { job.ensureActive() }
             val root = File(stage, VoicePack.PIPER_ROOT)
             if (!File(root, "hi_IN-pratham-medium.onnx").isFile || !File(root, "tokens.txt").isFile ||
                 !File(root, "espeak-ng-data").isDirectory) throw IOException("Incomplete Piper archive")
@@ -137,26 +143,14 @@ internal class VoicePackWorker(context: Context, params: WorkerParameters) : Cor
         }
         throw IOException("Too many redirects")
     }
-    private suspend fun extract(archive: File, stage: File) {
-        var total = 0L; var entries = 0
-        val prefix = stage.canonicalPath + File.separator
-        TarArchiveInputStream(BZip2CompressorInputStream(archive.inputStream().buffered())).use { tar ->
-            while (true) {
-                coroutineContext.ensureActive()
-                val entry = tar.nextTarEntry ?: break
-                if (++entries > 5000 || entry.isSymbolicLink || entry.isLink || (!entry.isDirectory && !entry.isFile))
-                    throw SecurityException("Unsafe archive entry")
-                val name = entry.name.removePrefix("./")
-                if (name != VoicePack.PIPER_ROOT && !name.startsWith(VoicePack.PIPER_ROOT + "/")) throw SecurityException("Unexpected archive root")
-                val dest = File(stage, name)
-                if (!dest.canonicalPath.startsWith(prefix)) throw SecurityException("Unsafe archive path")
-                if (entry.isDirectory) { if (!dest.isDirectory && !dest.mkdirs()) throw IOException("Directory failed"); continue }
-                total += entry.size
-                if (entry.size < 0 || total > 300_000_000L || dest.exists()) throw SecurityException("Unsafe archive size or duplicate")
-                dest.parentFile?.mkdirs()
-                dest.outputStream().buffered().use { output ->
-                    val buffer = ByteArray(65536)
-                    while (true) { coroutineContext.ensureActive(); val n = tar.read(buffer); if (n < 0) break; output.write(buffer, 0, n) }
+    private suspend fun copyCancellable(source: File, dest: File) {
+        source.inputStream().buffered().use { input ->
+            dest.outputStream().buffered().use { output ->
+                val buffer = ByteArray(65536)
+                while (true) {
+                    coroutineContext.ensureActive()
+                    val n = input.read(buffer); if (n < 0) break
+                    output.write(buffer, 0, n)
                 }
             }
         }
