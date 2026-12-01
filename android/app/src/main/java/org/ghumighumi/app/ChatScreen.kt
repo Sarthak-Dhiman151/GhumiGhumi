@@ -51,7 +51,8 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
     var followLatest by remember { mutableStateOf(true) }
     suspend fun scrollToLatest() {
         if (turns.isNotEmpty()) {
-            if (scroll.layoutInfo.visibleItemsInfo.lastOrNull()?.index != turns.lastIndex) {
+            // The empty-state row and the first turn share index 0, but not identity.
+            if (scroll.layoutInfo.visibleItemsInfo.lastOrNull()?.key != turns.last().id) {
                 scroll.scrollToItem(turns.lastIndex)
             }
             scroll.scrollBy(scroll.layoutInfo.visibleItemsInfo.lastOrNull()?.size?.toFloat() ?: 0f)
