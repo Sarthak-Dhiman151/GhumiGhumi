@@ -211,4 +211,21 @@
     <string name="voice_mode_model">मोड: प्रयोगात्मक मॉडल जवाब, जब चुना मॉडल तैयार हो।</string>
     <string name="voice_mode_local">मोड: केवल सीमित स्थानीय जाँच। मॉडल जवाब के लिए प्रयोगात्मक चैट चालू करें।</string>
     <string name="voice_wait_generation">आवाज़ शुरू करने से पहले मौजूदा जवाब पूरा होने दें या चैट में रोकें।</string>
+    <string name="intro_skip">छोड़ें</string>
+    <string name="intro_start">जानकारी देखें</string>
+    <string name="intro_next">आगे</string>
+    <string name="intro_setup">मॉडल चुनें</string>
+    <string name="intro_welcome_label">घूमीघूमी में स्वागत है</string>
+    <string name="intro_welcome_title">यात्रा की शुरुआत यहाँ से।</string>
+    <string name="intro_welcome_detail">कुल्लू–मनाली, शिमला और ऋषिकेश के लिए ऑफ़लाइन-फ़र्स्ट यात्रा गाइड का शुरुआती पूर्वावलोकन देखें।</string>
+    <string name="intro_offline_label">आपके डिवाइस पर</string>
+    <string name="intro_offline_title">चैट ऑफ़लाइन करें।</string>
+    <string name="intro_offline_detail">ऐप में डाउनलोड करने के लिए मॉडल चुनें। सेटअप के बाद प्रयोगात्मक चैट फ़ोन पर चलती है; डाउनलोड के लिए इंटरनेट चाहिए और फ़ाइलें बड़ी हो सकती हैं।</string>
+    <string name="intro_safety_label">ज़रूरी जानकारी</string>
+    <string name="intro_safety_title">पूर्वावलोकन, गाइड नहीं।</string>
+    <string name="intro_safety_detail">मॉडल के जवाब असत्यापित और गलत हो सकते हैं। यात्रा, सड़क, मौसम, चिकित्सा या आपातकाल के फ़ैसलों के लिए इन पर निर्भर न रहें। आपातकालीन जाँच अधूरी है।</string>
+    <string name="intro_privacy_label">निजता और आपका चुनाव</string>
+    <string name="intro_privacy_title">डाउनलोड आपका फ़ैसला।</string>
+    <string name="intro_privacy_detail">सत्र के दौरान चैट आपके डिवाइस पर रहती है। मॉडल और वॉइस डाउनलोड तथा वैकल्पिक ऑनलाइन मानचित्र अपने प्रदाताओं से जुड़ते हैं। आप सेटअप छोड़कर बाद में लौट सकते हैं।</string>
+    <string name="intro_progress">पृष्ठ %1$d / %2$d</string>
 </resources>

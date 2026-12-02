@@ -211,4 +211,21 @@
     <string name="voice_mode_model">Mode: experimental model replies, if the selected model is ready.</string>
     <string name="voice_mode_local">Mode: limited local checks only. Enable experimental chat for model replies.</string>
     <string name="voice_wait_generation">Wait for the current response to finish or stop it in chat before starting voice.</string>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_start">Show me around</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_setup">Choose a model</string>
+    <string name="intro_welcome_label">Welcome to GhumiGhumi</string>
+    <string name="intro_welcome_title">Your journey starts here.</string>
+    <string name="intro_welcome_detail">Explore an early preview of an offline-first travel guide for Kullu–Manali, Shimla and Rishikesh.</string>
+    <string name="intro_offline_label">On your device</string>
+    <string name="intro_offline_title">Take chat offline.</string>
+    <string name="intro_offline_detail">Choose a model to download in the app. Experimental chat runs on your phone after setup; downloads need internet and can be large.</string>
+    <string name="intro_safety_label">An important note</string>
+    <string name="intro_safety_title">A preview, not a guide.</string>
+    <string name="intro_safety_detail">Model answers are unverified and can be wrong. Do not rely on them for travel, road, weather, medical or emergency decisions. Emergency checks are incomplete.</string>
+    <string name="intro_privacy_label">Privacy and choice</string>
+    <string name="intro_privacy_title">You decide what to download.</string>
+    <string name="intro_privacy_detail">Chat stays on your device during the session. Model and voice downloads, and the optional online map, contact their providers. You can skip setup and return later.</string>
+    <string name="intro_progress">Page %1$d of %2$d</string>
 </resources>

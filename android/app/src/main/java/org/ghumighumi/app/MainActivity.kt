@@ -43,10 +43,18 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
     val context = LocalContext.current
     val voiceSetupSeen = remember { context.getSharedPreferences("guide_settings", 0).getBoolean("voice_setup_seen", false) }
     var showSetup by rememberSaveable { mutableStateOf(!voiceSetupSeen) }
+    val introSeen = remember { context.getSharedPreferences("guide_settings", 0).getBoolean("intro_seen", false) }
+    // Existing installs that already completed setup do not see a new first-run tour.
+    var showIntro by rememberSaveable { mutableStateOf(!introSeen && !voiceSetupSeen) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var showBenchmark by rememberSaveable { mutableStateOf(false) }
     var theme by remember { mutableStateOf(GuidePreferences.theme(context)) }
-    if (showSetup) {
+    if (showIntro) {
+        OnboardingScreen(onComplete = {
+            context.getSharedPreferences("guide_settings", 0).edit().putBoolean("intro_seen", true).apply()
+            showIntro = false
+        })
+    } else if (showSetup) {
         ModelSetupScreen(onContinue = {
             context.getSharedPreferences("guide_settings", 0).edit().putBoolean("voice_setup_seen", true).apply()
             showSetup = false

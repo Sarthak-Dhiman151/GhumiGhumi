@@ -211,4 +211,21 @@
     <string name="voice_mode_model">Mode: experimental model replies, jab selected model taiyar ho.</string>
     <string name="voice_mode_local">Mode: sirf limited local checks. Model replies ke liye experimental chat chalu karein.</string>
     <string name="voice_wait_generation">Voice shuru karne se pehle maujooda jawab poora hone dein ya chat mein rokein.</string>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_start">Jaankari dekhein</string>
+    <string name="intro_next">Aage</string>
+    <string name="intro_setup">Model chunein</string>
+    <string name="intro_welcome_label">GhumiGhumi mein swagat hai</string>
+    <string name="intro_welcome_title">Safar ki shuruaat yahan se.</string>
+    <string name="intro_welcome_detail">Kullu–Manali, Shimla aur Rishikesh ke offline-first travel guide ka shuruaati preview dekhein.</string>
+    <string name="intro_offline_label">Aapke device par</string>
+    <string name="intro_offline_title">Chat offline karein.</string>
+    <string name="intro_offline_detail">App mein download karne ke liye model chunein. Setup ke baad experimental chat phone par chalti hai; download ke liye internet chahiye aur files badi ho sakti hain.</string>
+    <string name="intro_safety_label">Zaroori baat</string>
+    <string name="intro_safety_title">Preview hai, guide nahi.</string>
+    <string name="intro_safety_detail">Model ke jawab unverified aur galat ho sakte hain. Travel, road, mausam, medical ya emergency faislon ke liye in par bharosa na karein. Emergency checks adhoori hain.</string>
+    <string name="intro_privacy_label">Privacy aur aapki choice</string>
+    <string name="intro_privacy_title">Download aapka faisla.</string>
+    <string name="intro_privacy_detail">Session ke dauran chat aapke device par rehti hai. Model aur voice downloads aur optional online map apne providers se judte hain. Setup skip karke baad mein laut sakte hain.</string>
+    <string name="intro_progress">Page %1$d / %2$d</string>
 </resources>

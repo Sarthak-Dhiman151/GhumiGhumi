@@ -75,6 +75,21 @@ class AndroidArchitectureTest(unittest.TestCase):
                          'voice_mode_local', 'voice_mode_model', 'voice_wait_generation'):
                 self.assertIn(name, names)
 
+    def test_intro_is_skippable_and_keeps_model_setup(self) -> None:
+        main = (JAVA / 'MainActivity.kt').read_text()
+        intro = (JAVA / 'OnboardingScreen.kt').read_text()
+        self.assertIn('!introSeen && !voiceSetupSeen', main)
+        self.assertIn('putBoolean("intro_seen", true)', main)
+        self.assertLess(main.index('OnboardingScreen(onComplete'), main.index('ModelSetupScreen(onContinue'))
+        self.assertIn('TextButton(onClick = onComplete)', intro)
+        self.assertIn('BackHandler(enabled = page > 0)', intro)
+        self.assertIn('R.string.intro_safety_detail', intro)
+        for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
+            root = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
+            names = {entry.attrib.get('name') for entry in root}
+            for name in ('intro_skip', 'intro_setup', 'intro_offline_detail', 'intro_safety_detail', 'intro_privacy_detail'):
+                self.assertIn(name, names)
+
     def test_settings_model_actions_preserve_download_and_safety_boundaries(self) -> None:
         settings = (JAVA / 'ModelSettingsCard.kt').read_text()
         files = (JAVA / 'ModelFiles.kt').read_text()
