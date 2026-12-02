@@ -15,3 +15,7 @@ Emergency and live-information keyword bypasses are retained before model calls,
 ## Chat usability and troubleshooting
 
 The persistent composer provides send, stop and voice controls; the status area links to model and voice settings. A model selection change now updates Chat immediately. The app reports missing or invalid files, changed selection, known model-load/template/context failures, memory errors and a generic fallback without displaying raw native errors. A successful build or compatibility check does not prove that downloads, generation, voice recognition or playback work on a phone. These paths still need real-device testing, including microphone permission and interrupted downloads.
+
+## First-run introduction
+
+New installations see a skippable four-page introduction before the optional in-app model and voice setup. It describes on-device alpha chat, its safety limits and the network requests made by downloads and the optional online map. Skipping the introduction still opens model setup; users may continue without downloading and revisit Settings. Existing installations that have already completed setup do not see the introduction again. The introduction does not grant consent for experimental chat or start any download; those actions still require separate user choices. Visual layout and navigation need testing on real devices, including large text and screen readers.

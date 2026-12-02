@@ -131,8 +131,14 @@ private fun CatalogModelCard(model: CatalogModel, recommended: Boolean, selected
             if (recommended) Text(stringResource(R.string.model_recommended), color = MaterialTheme.colorScheme.primary)
             if (selected) Text(stringResource(R.string.model_selected), color = MaterialTheme.colorScheme.primary)
             if (model.id == "gemma") Text(stringResource(R.string.model_gemma_terms), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.model_hash_label), style = MaterialTheme.typography.labelMedium)
-            SelectionContainer { Text(config.sha256, style = MaterialTheme.typography.bodySmall) }
+            var showIntegrity by remember { mutableStateOf(false) }
+            TextButton(onClick = { showIntegrity = !showIntegrity }) {
+                Text(stringResource(if (showIntegrity) R.string.model_hide_integrity else R.string.model_show_integrity))
+            }
+            if (showIntegrity) {
+                Text(stringResource(R.string.model_hash_label), style = MaterialTheme.typography.labelMedium)
+                SelectionContainer { Text(config.sha256, style = MaterialTheme.typography.bodySmall) }
+            }
             when {
                 active && removing -> { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()); Text(stringResource(R.string.model_removing)) }
                 active -> {
