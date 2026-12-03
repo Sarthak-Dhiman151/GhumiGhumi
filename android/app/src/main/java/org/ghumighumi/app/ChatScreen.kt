@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Send
@@ -29,7 +30,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = viewModel()) {
     val context = LocalContext.current
@@ -39,7 +39,7 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
     val alphaResult by AlphaChatState.state.collectAsState()
     var alphaEnabled by rememberSaveable { mutableStateOf(false) }
     var showConsent by rememberSaveable { mutableStateOf(false) }
-    var showSafetyDetails by rememberSaveable { mutableStateOf(false) }
+    var showChatOptions by rememberSaveable { mutableStateOf(false) }
     var voiceActive by remember { mutableStateOf(false) }
     var voiceOpen by remember { mutableStateOf(false) }
     var question by rememberSaveable { mutableStateOf("") }
@@ -112,21 +112,11 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
         confirmButton = { TextButton(onClick = { showConsent = false; alphaEnabled = true }) { Text(stringResource(R.string.alpha_chat_accept)) } },
         dismissButton = { TextButton(onClick = { showConsent = false }) { Text(stringResource(R.string.alpha_chat_cancel)) } },
     )
-    if (showSafetyDetails) AlertDialog(
-        onDismissRequest = { showSafetyDetails = false },
-        title = { Text(stringResource(R.string.alpha_chat_title)) },
-        text = { Text(stringResource(R.string.alpha_chat_warning), Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton(onClick = { showSafetyDetails = false }) { Text(stringResource(R.string.close_details)) } },
-    )
-    if (voiceOpen) VoiceControls(model, canStart = !generating && (!alphaEnabled || ready),
-        modelRepliesEnabled = alphaEnabled, generating = generating,
-        onActive = { voiceActive = it }, onClose = { voiceOpen = false },
-        onOpenModels = { voiceOpen = false; onOpenSettings() }, respond = ::respondVoice)
-    Column(Modifier.fillMaxSize().imePadding()) {
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text(stringResource(if (alphaEnabled) R.string.alpha_chat_title else R.string.chat_welcome),
-                    style = MaterialTheme.typography.titleSmall)
+    if (showChatOptions) AlertDialog(
+        onDismissRequest = { showChatOptions = false },
+        title = { Text(stringResource(R.string.chat_options)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val status = when {
                     !alphaEnabled -> stringResource(R.string.chat_unavailable)
                     selected == null -> stringResource(R.string.alpha_chat_no_model)
@@ -134,26 +124,64 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
                     connection.service == null -> stringResource(R.string.alpha_chat_connecting)
                     else -> stringResource(R.string.alpha_chat_model_selected, selected.title)
                 }
-                Text(status, style = MaterialTheme.typography.bodySmall)
-                if (alphaEnabled) Text(stringResource(R.string.chat_warning_short),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (BuildConfig.DEBUG) TextButton(onClick = {
-                        if (alphaEnabled) alphaEnabled = false else showConsent = true
-                    }) { Text(stringResource(if (alphaEnabled) R.string.alpha_chat_disable else R.string.alpha_chat_enable)) }
-                    TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.voice_open_models)) }
-                    if (alphaEnabled) TextButton(onClick = { showSafetyDetails = true }) { Text(stringResource(R.string.chat_safety_details)) }
-                    if (connection.failed && alphaEnabled) TextButton(onClick = { connection.disconnect(); connection.connect() }) {
-                        Text(stringResource(R.string.chat_retry_connection))
-                    }
+                Text(status)
+                if (alphaEnabled) Text(stringResource(R.string.alpha_chat_warning))
+                if (BuildConfig.DEBUG) TextButton(onClick = {
+                    showChatOptions = false
+                    if (alphaEnabled) alphaEnabled = false else showConsent = true
+                }) { Text(stringResource(if (alphaEnabled) R.string.alpha_chat_disable else R.string.alpha_chat_enable)) }
+                TextButton(onClick = { showChatOptions = false; onOpenSettings() }) { Text(stringResource(R.string.voice_open_models)) }
+                if (connection.failed && alphaEnabled) TextButton(onClick = {
+                    showChatOptions = false; connection.disconnect(); connection.connect()
+                }) { Text(stringResource(R.string.chat_retry_connection)) }
+            }
+        },
+        confirmButton = { TextButton(onClick = { showChatOptions = false }) { Text(stringResource(R.string.close_details)) } },
+    )
+    if (voiceOpen) VoiceControls(model, canStart = !generating && (!alphaEnabled || ready),
+        modelRepliesEnabled = alphaEnabled, generating = generating,
+        onActive = { voiceActive = it }, onClose = { voiceOpen = false },
+        onOpenModels = { voiceOpen = false; onOpenSettings() }, respond = ::respondVoice)
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(if (alphaEnabled) R.string.home_mode_model else R.string.home_mode_local),
+                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = { showChatOptions = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.chat_options))
                 }
             }
+            if (alphaEnabled) Text(stringResource(R.string.chat_warning_short), style = MaterialTheme.typography.bodySmall)
         }
         LazyColumn(state = scroll, modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (turns.isEmpty()) item(key = "empty") {
-                Text(stringResource(R.string.chat_empty_hint), style = MaterialTheme.typography.bodyMedium)
+                Column(Modifier.fillMaxWidth().heightIn(min = 360.dp).padding(vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(32.dp))
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(184.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            FilledIconButton(onClick = { voiceOpen = true }, modifier = Modifier.size(120.dp)) {
+                                Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.home_tap_voice),
+                                    modifier = Modifier.size(48.dp))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.home_tap_voice), style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(24.dp))
+                    Text(stringResource(R.string.home_driver_note), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             items(turns, key = { it.id }) { turn ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {

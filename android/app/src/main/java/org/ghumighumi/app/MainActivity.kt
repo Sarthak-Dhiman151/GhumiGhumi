@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
@@ -68,44 +70,62 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
         val screens = listOf(Destination(R.string.nav_chat, Icons.Default.Chat), Destination(R.string.nav_nearby, Icons.Default.Place),
             Destination(R.string.nav_map, Icons.Default.Map), Destination(R.string.nav_safety, Icons.Default.Security),
             Destination(R.string.nav_settings, Icons.Default.Settings))
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val useRail = maxWidth >= 600.dp
-            Scaffold(
-                topBar = { GuideTopBar(onSettings = { selected = 4 }) },
-                bottomBar = {
-                    if (!useRail) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                        screens.forEachIndexed { index, destination ->
-                            NavigationBarItem(selected = selected == index, onClick = { selected = index },
-                                icon = { Icon(destination.icon, contentDescription = null) },
-                                label = { Text(stringResource(destination.title), maxLines = 1) },
-                                alwaysShowLabel = false)
+        val drawer = rememberDrawerState(DrawerValue.Closed)
+        val scope = rememberCoroutineScope()
+        BackHandler(enabled = selected != 0 && !drawer.isOpen) { selected = 0 }
+        ModalNavigationDrawer(drawerState = drawer, drawerContent = {
+            ModalDrawerSheet {
+                Column(Modifier.widthIn(max = 360.dp).fillMaxHeight().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 16.dp)) {
+                    Text(stringResource(R.string.app_name), Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.alpha_badge), Modifier.padding(horizontal = 16.dp),
+                        style = MaterialTheme.typography.labelMedium)
+                    Spacer(Modifier.height(16.dp))
+                    screens.forEachIndexed { index, destination ->
+                        NavigationDrawerItem(label = { Text(stringResource(destination.title)) },
+                            selected = selected == index, icon = { Icon(destination.icon, contentDescription = null) },
+                            onClick = { selected = index; scope.launch { drawer.close() } })
+                    }
+                }
+            }
+        }) {
+            Scaffold(topBar = {
+                HomeTopBar(title = screens[selected].title, onMenu = { scope.launch { drawer.open() } },
+                    onSafety = { selected = 3 })
+            }) { padding ->
+                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.widthIn(max = 840.dp).fillMaxWidth().fillMaxHeight()) {
+                        when (selected) {
+                            0 -> ChatScreen(onOpenSettings = { selected = 4 })
+                            1 -> NearbyScreen()
+                            2 -> MapScreen()
+                            3 -> SafetyScreen()
+                            4 -> SettingsScreen(GuidePreferences.language(context), theme,
+                                onLanguage = onLanguage,
+                                onTheme = { theme = it; onTheme(it) },
+                                onBenchmark = { showBenchmark = true })
                         }
                     }
                 }
-            ) { padding ->
-                Row(Modifier.fillMaxSize().padding(padding)) {
-                    if (useRail) NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                        screens.forEachIndexed { index, destination ->
-                            NavigationRailItem(selected = selected == index, onClick = { selected = index },
-                                icon = { Icon(destination.icon, contentDescription = null) },
-                                label = { Text(stringResource(destination.title), maxLines = 1) })
-                        }
-                    }
-                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
-                        Box(Modifier.widthIn(max = 840.dp).fillMaxWidth().fillMaxHeight()) {
-                            when (selected) {
-                                0 -> ChatScreen(onOpenSettings = { selected = 4 })
-                                1 -> NearbyScreen()
-                                2 -> MapScreen()
-                                3 -> SafetyScreen()
-                                4 -> SettingsScreen(GuidePreferences.language(context), theme,
-                                    onLanguage = onLanguage,
-                                    onTheme = { theme = it; onTheme(it) },
-                                    onBenchmark = { showBenchmark = true })
-                            }
-                        }
-                    }
-                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeTopBar(title: Int, onMenu: () -> Unit, onSafety: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onMenu, modifier = Modifier.size(56.dp)) {
+                Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.open_navigation))
+            }
+            Text(stringResource(title), modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            TextButton(onClick = onSafety, modifier = Modifier.heightIn(min = 56.dp)) {
+                Icon(Icons.Default.Security, contentDescription = null)
+                Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.nav_safety))
             }
         }
     }

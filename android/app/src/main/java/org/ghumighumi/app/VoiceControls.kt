@@ -64,7 +64,7 @@ internal fun VoiceControls(model: ChatViewModel, canStart: Boolean, modelReplies
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startIfVisible()
         else { gate.requested(); permission.launch(Manifest.permission.RECORD_AUDIO) }
     }
-    // Tapping the composer's voice icon is the user's explicit request to start.
+    // Tapping either voice entry is the user's explicit request to start.
     LaunchedEffect(canStart, ready) {
         if (!autoStarted && canStart && ready && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             autoStarted = true; requestStart()
