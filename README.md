@@ -1,143 +1,103 @@
-# GhumiGhumi — Android travel guide (in development)
+# GhumiGhumi
 
-This project is an offline-first Android travel guide alpha for Kullu-Manali, Shimla and Rishikesh. The debug app offers in-app model downloads, opt-in ungrounded experimental chat and a bounded offline Hindi voice preview. Model replies are unverified and must not be relied on for safety or live travel information. Reviewed regional packs, real-phone model and voice tests, and the release safety gates remain outstanding; see `docs/ALPHA_CHAT.md` and `docs/VOICE.md`.
+GhumiGhumi is an **offline-first Android travel guide in alpha development**, intended for Kullu–Manali, Shimla and Rishikesh. The current app is a preview, not a complete or safety-tested guide.
 
-## The terms used here
+> **Do not rely on this alpha for travel, road, weather, medical or emergency decisions.** Experimental model responses are unverified; emergency and current-information keyword checks are incomplete. Reviewed regional data, grounded answers, offline map packs and release testing are still missing.
 
-- **Git** tracks changes to project files. A repository is the project folder together with its change history.
-- **Python** runs the data and setup scripts. Use Python 3.10 or newer.
-- **Android Studio** is the Android development application. The **Android SDK** supplies Android build tools; the **NDK** supplies native-code tools needed later for the model runtime.
-- A **JDK** provides the Java tools Android builds need. This project checks for JDK 17; Android Studio's own runtime does not necessarily put JDK 17 on your terminal's PATH.
-- An **SLM** is a small language model that generates text. Later, it will run on the phone; no model has been selected or tested yet.
-- **SQLite** stores data in a local file, and **FTS5** is its full-text search feature. A region pack will contain a local database and offline map tiles; none is available yet.
-- **arm64** is a phone processor architecture. The planned app targets arm64 phones running Android 10 or newer.
+## What is available
 
-## Before running commands
+| Area | Current state |
+| --- | --- |
+| Setup | A skippable introduction and optional in-app model and voice downloads. Downloads require internet and are not bundled. |
+| Chat | Fixed local fallback responses by default. A separate, explicit opt-in enables ungrounded on-device model chat in debug builds; each generated answer is labelled unverified. |
+| Voice | Optional Hindi-only, half-duplex preview using IndicConformer and Piper via sherpa-onnx. It requires an approximately 205 MB voice download and microphone permission. English and Hinglish speech are not supported. |
+| Map | Optional, consented online OpenFreeMap preview with locally saved user pins. Offline tiles and verified regional packs are not available. |
+| Safety | A dialer shortcut and limited local keyword checks; these checks are not a reliable emergency service. |
+| Settings | English, Hindi and Hinglish interface text, appearance options, model selection, downloads and a model compatibility test. |
 
-Open a terminal **in the root of this repository** (the folder containing this README). In Android Studio, open the `android` folder as the project after it is available on your machine. If working in Arena, use the repository terminal provided with this session.
+The catalogue offers Qwen3 0.6B Q8, Gemma 3 1B UD-IQ1_S and Bharat Tiny Q4_K_M. The selected file is downloaded inside the app and checked against pinned size, GGUF header and SHA-256 before selection. See [model catalogue](docs/MODEL_CATALOG.md) for sizes, sources, licensing and the approved model-spec exception. A successful checksum or compatibility test does not prove an answer is safe or correct.
+
+**Device status:** builds and automated tests are not proof that downloads, model inference, voice recognition, playback or performance work on a phone. Those paths still need real-device verification; see [alpha chat](docs/ALPHA_CHAT.md), [voice](docs/VOICE.md) and [items to verify](docs/TO_VERIFY.md).
+
+## Try the debug preview
+
+1. Open the repository's [Android alpha workflow runs](https://github.com/Sarthak-Dhiman151/GhumiGhumi/actions/workflows/android-alpha.yml), select a successful run for the commit you want, and download its **ghumighumi-alpha-debug** artifact. GitHub may require you to sign in; artifacts expire. The APK is debug-signed, not a production release.
+2. Install the APK on a compatible **arm64 Android 10+** device. An upgrade from a build signed with a different debug key may require uninstalling the old app; uninstalling deletes its local settings and saved pins.
+3. Complete or skip the introduction. In setup or **Settings → Models & packs**, optionally download and select a model. To try generated answers, open **Chat**, enable experimental chat and accept the warning separately.
+4. For Hindi voice, tap the microphone in Chat, download the voice pack if needed, and grant microphone permission. Without experimental chat, voice uses limited fixed local responses.
+
+The repository also has an older [alpha.3 public prerelease](https://github.com/Sarthak-Dhiman151/GhumiGhumi/releases/tag/v0.3.0-alpha.3); it does not represent the latest branch. Review [licensing](docs/LICENCES.md) and [voice licensing](docs/VOICE.md) before distributing any build. In particular, the Piper voice dataset is marked non-commercial, and runtime distribution obligations remain under review.
+
+## Build and test
+
+These commands are for a developer computer, not an in-app download. Start in the repository root—the folder containing this README.
+
+### 1. Install and check tools
+
+Install [Git](https://git-scm.com/install/), [Python 3.10 or newer](https://www.python.org/downloads/), [JDK 17](https://adoptium.net/temurin/releases/?version=17) and [Android Studio](https://developer.android.com/studio/install). In Android Studio's **SDK Manager**, install Android SDK Platform 35, Build-Tools 35.0.0, NDK 27.0.12077973 and CMake 3.22.1. Accept the SDK licences. Internet and free disk space are needed for dependencies.
 
 On Linux or macOS, run:
 
 ```sh
 python3 --version
 git --version
+java -version
+javac -version
+python3 tests/check_setup.py
 ```
 
-On Windows, open PowerShell and run:
+On Windows PowerShell, use `py -3` in place of `python3`:
 
 ```powershell
 py -3 --version
 git --version
+java -version
+javac -version
+py -3 tests/check_setup.py
 ```
 
-Expect Python 3.10 or later and a Git version. If a command is missing or the Python version is older, follow the relevant installation steps below, close and reopen the terminal, and run both commands again. The `py -3` command is the Windows Python launcher, installed with the standard Python installer.
+Expect Python 3.10+, Git, JDK 17 for both Java commands, and `OK` lines from the setup checker. A `MISSING` line or nonzero exit means a tool or path needs attention; run `python3 tests/check_setup.py --help` (or `py -3 ...`) for path options. The checker detects tools, not a successful build. Open the `android` folder in Android Studio so it can locate the SDK; `android/local.properties` is machine-local and ignored by Git.
 
-## Install anything missing
-
-1. **Python:** On Windows or macOS, use the official installer at <https://www.python.org/downloads/>; on Windows include the Python launcher and choose the option to add Python to PATH. On Ubuntu/Debian, open a terminal and run `sudo apt update` then `sudo apt install python3`; `sudo` asks for your computer account password. Recheck the version above; if the distribution supplies an older version, install a supported Python version using the official Python downloads/instructions. Other Linux distributions: use your distribution's Python 3 package or its documented installation method.
-2. **Git:** Install using <https://git-scm.com/install/> for Windows or macOS. On Ubuntu/Debian run `sudo apt update` then `sudo apt install git`. Other Linux distributions: use the distribution's Git package. Reopen the terminal and check `git --version`.
-3. **JDK 17:** Install the JDK (not only the JRE) for your OS from <https://adoptium.net/temurin/releases/?version=17>. On Windows select the installer's options to set `JAVA_HOME` and add Java to PATH if offered. On Ubuntu/Debian, alternatively run `sudo apt update` then `sudo apt install openjdk-17-jdk`. On macOS, after installing, run `export JAVA_HOME="$(/usr/libexec/java_home -v 17)"` and `export PATH="$JAVA_HOME/bin:$PATH"` in each new terminal. Reopen the terminal as needed, then run `java -version` and `javac -version`; both should report version 17. If they report a different version, select the installed JDK 17 in your OS's PATH and retry.
-4. **Android Studio and SDK:** Install Android Studio using the instructions at <https://developer.android.com/studio/install>. Start it and finish its setup wizard, allowing it to install the Android SDK. In Android Studio open **Settings > Languages & Frameworks > Android SDK** (on macOS, **Android Studio > Settings**); note the SDK Location shown there. Menus can differ by Studio version; use Settings search for “Android SDK” if necessary.
-5. **NDK:** In that Android SDK window, select the **SDK Tools** tab, tick **NDK (Side by side)**, click **Apply**, accept any licence prompts and wait for installation. For this benchmark, tick **Show Package Details** and install NDK **27.0.12077973** and CMake **3.22.1**. The setup checker only confirms that some NDK installation is present.
-
-The install pages and SDK setup require internet access and sufficient free disk space. They are for preparing a developer computer; the eventual app's offline-first behaviour is a separate requirement.
-
-## Check the setup
-
-From the repository root, run on Linux or macOS:
+### 2. Run the host tests
 
 ```sh
-python3 tests/check_setup.py
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-On Windows PowerShell, run:
+On Windows use `py -3` instead of `python3`. Expect a test count followed by `OK`. These tests include structural checks; they do not run the app or prove on-device behavior.
 
-```powershell
-py -3 tests/check_setup.py
-py -3 -m unittest discover -s tests -p 'test_*.py' -v
-```
+### 3. Install the speech runtime and build
 
-The checker prints one `OK` or `MISSING` line for Python, Git, JDK 17, Android Studio, Android SDK and NDK. Once all are installed and detected, expect `Result: all Phase 0 tool checks passed.` and exit code 0. A missing check returns exit code 1; follow the installation steps and run it again. It checks presence and reported Java versions, not whether an Android project can build.
+The following downloads a pinned, checksum-verified sherpa-onnx Android runtime into ignored `android/app/libs/`. It **does not download speech models**. The Android native build also fetches a pinned llama.cpp source snapshot. Read [voice build and licensing](docs/VOICE.md) before distributing the resulting APK.
 
-The Python unit tests should end with `OK`; their runtime varies. If Studio or the SDK is installed in a nonstandard location, pass the paths printed by Studio (substitute your real paths and keep the quotes):
+Linux/macOS:
 
 ```sh
-python3 tests/check_setup.py --studio-path "/path/to/android-studio" --sdk-path "/path/to/Android/Sdk"
+python3 tools/get_sherpa_runtime.py
+cd android
+./gradlew --no-daemon --console=plain :llm:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug
 ```
 
-On Windows use the same arguments with `py -3 tests/check_setup.py` and Windows paths. `python3 tests/check_setup.py --help` (or `py -3 tests/check_setup.py --help` on Windows) lists the options. If a check still fails, share the complete output; do not include passwords or keys.
+Windows PowerShell:
 
-## Project folders
+```powershell
+py -3 tools/get_sherpa_runtime.py
+Set-Location android
+.\gradlew.bat --no-daemon --console=plain :llm:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug
+```
 
-- `docs/`: original MVP Spec, PRD and SRS PDFs, decision log and verification documents. See `docs/RELEASE_ROADMAP.md` for the remaining work and release gates.
-- `data/raw/`, `data/scripts/`, `data/safety_notes/`, `data/packs/`: ignored source data, preparatory import/build scripts, future reviewed safety notes and SQLite packs. See `docs/DATA_PACKS.md`.
-- `training/eval/` and `training/data_sources.py`: optional held-out evaluation helpers, retained for the safety release gate. Training and its data are external; the old draft generator and its templates have been removed. See `docs/EVALUATION.md`.
-- `android/`: the app, model download worker, conservative fallback router and JNI benchmark runtime; retrieval, live-data, pack and map modules are placeholders. See `docs/ARCHITECTURE.md`.
-- `tests/`: the setup checker and host-side structural tests. The benchmark also has Kotlin unit tests under `android/app/src/test/`.
+Expect Gradle to finish with `BUILD SUCCESSFUL`. The debug APK is at `android/app/build/outputs/apk/debug/app-debug.apk` relative to the repository root. Open `android/` in Android Studio to run it on a device. If a build fails, check JDK/SDK versions, SDK licences, network access and the full Gradle error; never post credentials or private configuration.
 
-Empty folders contain `.gitkeep` markers so Git can track them. Downloaded raw data, generated packs, model files, build outputs, local configuration and common key files are ignored; check `git status` before any commit and never commit credentials. `local.properties` is local-only, not encrypted.
+The three built-in catalogue choices do **not** require configuring a model URL in `local.properties`. An older separate, optional build-time model configuration remains documented in [LLM deployment](docs/LLM_DEPLOYMENT.md); its public metadata is compiled into the APK and must never contain secrets. Downloading a catalogue model still requires the user's action in the app.
 
-The original PDFs in `docs/` are the requirements source of truth. `docs/DECISIONS.md` records the user's resolution of the unsafe illustrative training example; `TO_VERIFY.md` and `LICENCES.md` record outstanding verification and initial licence information; `BACKLOG.md` is currently empty. Base-model licence compatibility and travel-data attribution are not yet verified.
+## Project map
 
-## Configure the in-app model download
+- `android/app/` — Compose screens, onboarding, chat routing, foreground services, WorkManager downloads, map and voice integration; tests under `src/test/`.
+- `android/llm/` — JNI bridge and pinned llama.cpp integration, with native-session tests.
+- `docs/` — original [MVP specification](docs/MVP_SPEC.pdf), [PRD](docs/PRD.pdf), [SRS](docs/SRS.pdf), decisions and release evidence.
+- `data/` — preparatory pack tools and ignored raw data/packs; no verified production region pack is included.
+- `training/eval/` — retained evaluation helpers; model training is external to this repository.
+- `tests/` — host-side Python checks and fixtures. `tools/` contains build setup utilities.
+- [agent.md](agent.md) — practical instructions and project guardrails for coding agents.
 
-The starting screen downloads directly within the app. It does not open a browser. It remains disabled until you publish a compatible model and configure its immutable file URL, SHA-256 and size. The app uses Android WorkManager to keep a user-started download running and installs it only after size, GGUF header and SHA-256 checks. A checksum proves the file matches your supplied metadata, not that its content, licence or behavior is safe. Interrupted downloads attempt HTTP range resume where supported; this has not been tested on a device.
-
-1. Publish a **public** model file in your Hugging Face repository and note the 40-character commit hash, the file's lowercase SHA-256 and its size in bytes. No access token is included in the app. Gated/private models are not supported.
-2. In `android/local.properties`, keep the existing `sdk.dir` line and add the following **after replacing every example value with your own**:
-
-   ```properties
-   model.url=https://huggingface.co/OWNER/REPOSITORY/resolve/COMMIT_HASH/model.gguf
-   model.sha256=YOUR_64_CHARACTER_LOWERCASE_SHA256
-   model.sizeBytes=YOUR_FILE_SIZE_IN_BYTES
-   ```
-
-   The URL must be HTTPS on `huggingface.co`, use a 40-character lowercase commit hash rather than `main`, have a `.gguf` path and contain no token or query. Size must be 1–800,000,000 bytes. Download redirects are followed internally only to trusted Hugging Face HTTPS domains; the UI never redirects users to a website. `local.properties` is ignored by Git. The model URL, checksum and size are compiled into the APK and are **public**, so never put credentials in them.
-3. Run the Android build commands below. With correct metadata and a network connection, tap **Download model** on the first screen; the app requests notification permission on Android 13+, displays progress and checks the file before showing it as installed. The download may continue even if notifications are denied; its notification may not be visible in the notification drawer. Without metadata, it displays an explicit not-configured message. Without network or space, it reports a failure and allows retry. These are intended behaviors, not device-tested results.
-
-The downloaded file is not yet connected to chat. An opt-in online OpenFreeMap preview and locally saved user pins are included in alpha.3. Offline maps, region pack installation, real retrieval, model streaming, location and live weather are still unimplemented. See `docs/ARCHITECTURE.md` for current boundaries and remaining work, and `docs/LLM_DEPLOYMENT.md` for model configuration and the disabled inference pipeline.
-
-## Build the app and test the Phase 1 benchmark
-
-**Gradle** is Android's build system; the included Gradle wrapper downloads the pinned Gradle version automatically, so you do not need to install Gradle separately. **JNI** is the bridge between Kotlin and the native llama.cpp code. The first build needs internet to download build dependencies and a verified, pinned llama.cpp source archive; inference itself is offline.
-
-1. Complete the setup checks above. In Android Studio's SDK Manager, install **Android SDK Platform 35**, **Android SDK Build-Tools 35**, **Android SDK Platform-Tools**, **NDK 27.0.12077973**, and **CMake 3.22.1**. Use the SDK Tools tab and **Show Package Details** for exact NDK and CMake versions. Accept the displayed SDK licences.
-2. From the repository root, run on Linux or macOS:
-
-   ```sh
-   python3 tools/get_sherpa_runtime.py
-   cd android
-   ./gradlew :app:testDebugUnitTest :app:assembleDebug
-   cd ..
-   ```
-
-   On Windows PowerShell:
-
-   ```powershell
-   cd android
-   .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
-   cd ..
-   ```
-
-   If successful, expect `BUILD SUCCESSFUL` and `android/app/build/outputs/apk/debug/app-debug.apk`. This command downloads build tools and libraries on the first run and may take a long time. This command could not run in the local sandbox because its Android build dependencies are unavailable. GitHub Actions successfully ran it for alpha commit `468cfbb`; this does not verify installation or behavior on a phone.
-3. Get the candidate 4-bit file `gemma-3-1b-it-qat-Q4_0.gguf` from <https://huggingface.co/ggml-org/gemma-3-1b-it-qat-GGUF>. Read and comply with the repository and [Gemma terms](https://ai.google.dev/gemma/terms) before using it. Download the file to the phone using the phone browser or transfer it with a USB file transfer. Check that it is at most 800,000,000 bytes; do not commit it to Git. Model provenance, integrity and permission to distribute it remain to be verified before release.
-4. On a real arm64 phone with 6 GB RAM and Android 10 or later, enable Developer Options and USB debugging using <https://developer.android.com/studio/debug/dev-options>. In Android Studio choose **Open**, select the repository's `android` folder, wait for Gradle sync, connect the phone, select it in the device selector, and click **Run**. Confirm the USB debugging prompt on the phone if shown. Alternatively install the debug APK using the SDK Platform-Tools after configuring `adb` on your PATH.
-5. Open the app, tap **Explore for now**, open **Settings** and **Open developer benchmark**, then tap **Choose GGUF model and run**, and select the downloaded file. Allow enough free space for a second temporary copy (about 800 MB) plus the app and model. Expect generated text about the sky followed by first-token time, tokens per second, token count and sampled PSS. This output is **not travel advice**. Turn on airplane mode after installation and model transfer if checking that the benchmark itself is offline.
-6. Record the phone model, Android version, installed RAM, exact model file and size, response, first-token time, throughput and PSS in `docs/RUNTIME_DECISION.md`. Use an independent stopwatch or profiler to check when the first token actually appears on screen; the app's native timer excludes loading, copying and UI rendering. A sampled PSS maximum can miss brief peaks, so verify memory with a device profiler. Targets are under 3 seconds to first token, at least 8 tokens/s and less than 2.5 GB while generating. Do not mark the gate passed from unmeasured or simulated results.
-
-If the app shows a failure, check model format and size, free storage, the arm64 device and the Gradle/Android Studio output. A failure is not a model performance result. The benchmark deletes its temporary private model copy after a run; the original file you selected remains on the phone.
-
-## Phase status
-
-Phase 0 has not been checked on the owner's machine. The Android debug APK and Kotlin unit tests built successfully on GitHub Actions for alpha commit `468cfbb`; actual model inference, installation and phone measurements remain unverified. See `docs/RUNTIME_DECISION.md` for the exact gate and limitations. A real 6 GB phone test is required before the runtime can be accepted. Preparatory data-pack tools exist, but there are no verified real inputs or completed region packs; see `docs/DATA_PACKS.md`. Model training is now external. Optional evaluation helpers remain, but no real training examples, model, held-out questions or scores have been generated or reviewed here. No model or dataset has been committed. The GitHub Actions alpha workflow builds a debug-signed test APK only if the Android build and tests succeed; that APK is not a production-signed release.
-
-## Alpha preview
-
-The latest branch can build an **alpha.5 CI test artifact** with detailed model and app settings and the experimental Hindi voice pipeline. It is not a cleared public release: review the GPL runtime obligations and the Hindi voice dataset’s non-commercial licence in `docs/ALPHA_05_BUILD_NOTES.md` and `docs/LICENCES.md` first. The prior public release is alpha.3.
-
-[Download the debug-only alpha.3 prerelease](https://github.com/Sarthak-Dhiman151/GhumiGhumi/releases/tag/v0.3.0-alpha.3). It is an interface and voice preview, **not** a working offline guide. Read the release notes before installing; never rely on it for travel or emergencies. Debug signing keys can differ between builds: uninstalling an older app deletes its locally saved pins and settings.
-
-### Model choices (experimental)
-
-The startup screen and Settings offer three user-selected, in-app model downloads; see `docs/MODEL_CATALOG.md` for sizes, licences, the SRS exception, and current limitations. A selected model can run a fixed local compatibility test or an opt-in, debug-only ungrounded text and Hindi voice preview; see `docs/ALPHA_CHAT.md`. Grounded travel generation remains disabled pending the evidence and safety gates. Real model and phone testing remains outstanding.
+The original PDFs remain the requirements source of truth. Approved exceptions for the named catalogue models and debug-only ungrounded chat are recorded in [decisions](docs/DECISIONS.md); they do not waive the original production safety and release gates. For remaining work, see [release roadmap](docs/RELEASE_ROADMAP.md), [data packs](docs/DATA_PACKS.md), [evaluation](docs/EVALUATION.md) and [licences](docs/LICENCES.md). Some older roadmap entries describe prior stages; prefer the current code and explicit decisions when reading historical notes.
