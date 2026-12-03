@@ -21,7 +21,7 @@ The catalogue offers Qwen3 0.6B Q8, Gemma 3 1B UD-IQ1_S and Bharat Tiny Q4_K_M. 
 
 ## Try the debug preview
 
-1. Open the repository's [Android alpha workflow runs](https://github.com/Sarthak-Dhiman151/GhumiGhumi/actions/workflows/android-alpha.yml), select a successful run for the commit you want, and download its **ghumighumi-alpha-debug** artifact. GitHub may require you to sign in; artifacts expire. The APK is debug-signed, not a production release.
+1. Open the repository's [Android alpha workflow runs](https://github.com/Sarthak-Dhiman151/GhumiGhumi/actions/workflows/android-alpha.yml), select a successful run for the commit you want, and download its **ghumighumi-alpha-debug** artifact. GitHub may require you to sign in; artifacts expire. The APK is debug-signed, not a production release. The current test-build version is `0.3.0-alpha06`; public distribution remains blocked by unresolved licence obligations.
 2. Install the APK on a compatible **arm64 Android 10+** device. An upgrade from a build signed with a different debug key may require uninstalling the old app; uninstalling deletes its local settings and saved pins.
 3. Complete or skip the introduction. In setup or **Settings → Models & packs**, optionally download and select a model. To try generated answers, open **Chat**, enable experimental chat and accept the warning separately.
 4. For Hindi voice, tap the microphone in Chat, download the voice pack if needed, and grant microphone permission. Without experimental chat, voice uses limited fixed local responses.
