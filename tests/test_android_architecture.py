@@ -45,9 +45,13 @@ class AndroidArchitectureTest(unittest.TestCase):
     def test_ui_keeps_adaptive_navigation_and_truthful_preview_states(self) -> None:
         main = (JAVA / 'MainActivity.kt').read_text()
         chat = (JAVA / 'ChatScreen.kt').read_text()
-        self.assertIn('NavigationBar(', main)
-        self.assertIn('NavigationRail(', main)
-        self.assertIn('maxWidth >= 600.dp', main)
+        self.assertIn('ModalNavigationDrawer(', main)
+        self.assertIn('NavigationDrawerItem(', main)
+        self.assertIn('onSafety = { selected = 3 }', main)
+        self.assertIn('R.string.open_navigation', main)
+        self.assertIn('BackHandler(enabled = selected != 0', main)
+        self.assertIn('FilledIconButton(onClick = { voiceOpen = true }', chat)
+        self.assertIn('R.string.home_driver_note', chat)
         self.assertIn('R.string.chat_unavailable', chat)
         self.assertIn('R.string.source_local_checks', chat)
         self.assertIn('VoiceControls(model,', chat)
@@ -72,7 +76,9 @@ class AndroidArchitectureTest(unittest.TestCase):
             names = {entry.attrib.get('name') for entry in strings}
             for name in ('setup_optional', 'model_show_integrity', 'model_hide_integrity',
                          'chat_warning_short', 'chat_safety_details', 'chat_jump_latest',
-                         'voice_mode_local', 'voice_mode_model', 'voice_wait_generation'):
+                         'voice_mode_local', 'voice_mode_model', 'voice_wait_generation',
+                         'open_navigation', 'chat_options', 'home_mode_local', 'home_mode_model',
+                         'home_title', 'home_subtitle', 'home_tap_voice', 'home_driver_note'):
                 self.assertIn(name, names)
 
     def test_intro_is_skippable_and_keeps_model_setup(self) -> None:

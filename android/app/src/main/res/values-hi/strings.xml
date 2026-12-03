@@ -228,4 +228,12 @@
     <string name="intro_privacy_title">डाउनलोड आपका फ़ैसला।</string>
     <string name="intro_privacy_detail">सत्र के दौरान चैट आपके डिवाइस पर रहती है। मॉडल और वॉइस डाउनलोड तथा वैकल्पिक ऑनलाइन मानचित्र अपने प्रदाताओं से जुड़ते हैं। आप सेटअप छोड़कर बाद में लौट सकते हैं।</string>
     <string name="intro_progress">पृष्ठ %1$d / %2$d</string>
+    <string name="open_navigation">नेविगेशन मेनू खोलें</string>
+    <string name="chat_options">चैट विकल्प</string>
+    <string name="home_mode_local">केवल स्थानीय जाँच · अल्फ़ा</string>
+    <string name="home_mode_model">असत्यापित मॉडल चैट · अल्फ़ा</string>
+    <string name="home_title">हम कैसे मदद करें?</string>
+    <string name="home_subtitle">आवाज़ से पूछें या सवाल लिखें।</string>
+    <string name="home_tap_voice">हिंदी में बोलने के लिए दबाएँ</string>
+    <string name="home_driver_note">ऐप इस्तेमाल करने से पहले सुरक्षित जगह पर गाड़ी रोकें। यात्रा या सुरक्षा के फ़ैसलों के लिए इस पूर्वावलोकन पर निर्भर न रहें।</string>
 </resources>

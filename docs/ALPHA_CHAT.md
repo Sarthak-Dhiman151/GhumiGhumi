@@ -19,3 +19,7 @@ The persistent composer provides send, stop and voice controls; the status area 
 ## First-run introduction
 
 New installations see a skippable four-page introduction before the optional in-app model and voice setup. It describes on-device alpha chat, its safety limits and the network requests made by downloads and the optional online map. Skipping the introduction still opens model setup; users may continue without downloading and revisit Settings. Existing installations that have already completed setup do not see the introduction again. The introduction does not grant consent for experimental chat or start any download; those actions still require separate user choices. Visual layout and navigation need testing on real devices, including large text and screen readers.
+
+## Voice-first home and navigation
+
+The empty chat screen has a large Hindi voice entry and a text composer. Chat options expose experimental-chat consent and model setup; the active mode and unverified warning remain visible. A navigation drawer provides Chat, Nearby, Map, Safety and Settings, while Safety also remains directly accessible from the top bar. The home screen tells users to park safely before interacting: this preview is not a validated hands-free driving system. Voice, accessibility, navigation, keyboard and large-text layouts still require real-device testing.
