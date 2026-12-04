@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Binder
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -74,24 +75,35 @@ internal class AlphaChatService : Service() {
                             else -> InferenceProfile.DEFAULT
                         }
                         val opened = LocalSession.open(file.absolutePath, profile)
+                        var latestText = ""
                         try {
                             session = opened
                             current.ensureActive()
                             AlphaChatState.mutable.update { if (it.id == id) it.copy(stage = AlphaStage.GENERATING) else it }
                             val input = if (model.id == "qwen") "$prompt\n/no_think" else prompt
                             var emitted = false
+                            val updates = StreamUpdateGate()
                             val success = opened.generate(input.toByteArray(Charsets.UTF_8)) { bytes ->
                                 if (current.isActive) {
-                                    val text = decodeCompleteUtf8(bytes)
-                                    if (text.isNotBlank()) emitted = true
-                                    AlphaChatState.mutable.update {
-                                        if (it.id == id && it.stage == AlphaStage.GENERATING) it.copy(text = text) else it
+                                    latestText = decodeCompleteUtf8(bytes)
+                                    if (latestText.isNotBlank()) emitted = true
+                                    if (updates.shouldPublish(SystemClock.elapsedRealtime())) {
+                                        AlphaChatState.mutable.update {
+                                            if (it.id == id && it.stage == AlphaStage.GENERATING) it.copy(text = latestText) else it
+                                        }
                                     }
                                 }
                             }
                             current.ensureActive()
                             if (!success || !emitted) throw AlphaChatException(AlphaFailure.GENERATION)
-                        } finally { session = null; opened.close() }
+                        } finally {
+                            // Always flush the last cumulative chunk, including when cancellation interrupts generation.
+                            AlphaChatState.mutable.update {
+                                if (it.id == id && it.stage in listOf(AlphaStage.GENERATING, AlphaStage.STOPPING))
+                                    it.copy(text = latestText) else it
+                            }
+                            session = null; opened.close()
+                        }
                     }
                 }
                 AlphaChatState.mutable.update { if (it.id == id) it.copy(stage = AlphaStage.COMPLETE) else it }

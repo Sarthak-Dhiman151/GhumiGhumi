@@ -23,3 +23,11 @@ New installations see a skippable four-page introduction before the optional in-
 ## Voice-first home and navigation
 
 The empty chat screen has a large Hindi voice entry and a text composer. Chat options expose experimental-chat consent and model setup; the active mode and unverified warning remain visible. A navigation drawer provides Chat, Nearby, Map, Safety and Settings, while Safety also remains directly accessible from the top bar. The home screen tells users to park safely before interacting: this preview is not a validated hands-free driving system. Voice, accessibility, navigation, keyboard and large-text layouts still require real-device testing.
+
+## Display and performance investigation
+
+The UI uses Android density-independent dimensions and scalable text; it does not force a display resolution or refresh rate. Secondary text and labels use a smaller Material-scale hierarchy while keeping body text and controls legible. The preview batches generated-text UI updates to at most one per 80 ms after the first chunk and always flushes the last cumulative text, including on cancellation. The online map updates its saved markers only when the map or pin list changes, rather than on unrelated recompositions. These are code-level changes, not measured FPS or latency improvements. Test resolution, display scaling, motion, scrolling, keyboard and text size across real devices and both themes, and profile frame times and model inference on a physical phone before claiming a performance target.
+
+### Display refresh request
+
+While the main activity is resumed, the app requests a supported refresh rate close to 60 Hz at the display's current physical resolution; if none is available it leaves the choice to Android. The hint is removed when the activity is paused. Android, power-saving settings and device hardware may ignore or alter this preference. Display refresh is not the same as rendered FPS: smooth 60 FPS during chat, maps, inference and voice is not guaranteed or measured. Profile a release-like build on real devices, and measure frame times separately from model tokens per second.

@@ -42,6 +42,26 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertNotIn('lastLocation', source)
         self.assertNotIn('requestLocationUpdates', source)
 
+    def test_refresh_hint_preserves_resolution_and_follows_activity(self) -> None:
+        main = (JAVA / 'MainActivity.kt').read_text()
+        display = (JAVA / 'DisplayRefreshController.kt').read_text()
+        self.assertIn('refreshController.resume()', main)
+        self.assertIn('refreshController.pause()', main)
+        self.assertIn('it.physicalWidth == active.physicalWidth', display)
+        self.assertIn('it.physicalHeight == active.physicalHeight', display)
+        self.assertIn('attrs.preferredRefreshRate = rate', display)
+        self.assertIn('unregisterDisplayListener(this)', display)
+        self.assertNotIn('preferredDisplayModeId', display)
+
+    def test_map_pin_redraw_and_streaming_updates_are_bounded(self) -> None:
+        map_screen = (JAVA / 'MapScreen.kt').read_text()
+        service = (JAVA / 'AlphaChatService.kt').read_text()
+        self.assertIn('LaunchedEffect(readyMap, pins)', map_screen)
+        self.assertNotIn('update = { readyMap?.let { renderPins', map_screen)
+        self.assertIn('updates.shouldPublish(SystemClock.elapsedRealtime())', service)
+        self.assertIn('it.copy(text = latestText)', service)
+        self.assertIn('AlphaStage.STOPPING', service)
+
     def test_ui_keeps_adaptive_navigation_and_truthful_preview_states(self) -> None:
         main = (JAVA / 'MainActivity.kt').read_text()
         chat = (JAVA / 'ChatScreen.kt').read_text()
@@ -56,6 +76,19 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('R.string.source_local_checks', chat)
         self.assertIn('VoiceControls(model,', chat)
         self.assertIn('Intent.ACTION_DIAL', chat)
+
+    def test_dark_mode_respects_settings_and_system_bars(self) -> None:
+        theme = (JAVA / 'GuideTheme.kt').read_text()
+        main = (JAVA / 'MainActivity.kt').read_text()
+        bars = (JAVA / 'SystemBars.kt').read_text()
+        settings = (JAVA / 'ExploreScreens.kt').read_text()
+        benchmark = (JAVA / 'BenchmarkScreen.kt').read_text()
+        self.assertIn('useDarkTheme(mode, isSystemInDarkTheme())', theme)
+        self.assertIn('GuideSystemBars(window, dark)', main)
+        self.assertIn('isAppearanceLightStatusBars = !dark', bars)
+        self.assertIn('isAppearanceLightNavigationBars = !dark', bars)
+        self.assertIn('"dark" to R.string.option_dark', settings)
+        self.assertNotIn('MaterialTheme {', benchmark)
 
     def test_chat_setup_ui_keeps_warnings_and_recovery_actions(self) -> None:
         main = (JAVA / 'MainActivity.kt').read_text()

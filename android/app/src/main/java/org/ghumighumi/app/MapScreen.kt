@@ -102,7 +102,6 @@ private fun OnlineMap(modifier: Modifier, pins: List<SavedPin>, onPicked: (LatLn
     val latestLoaded by rememberUpdatedState(onLoaded)
     val latestError by rememberUpdatedState(onError)
     val latestPicked by rememberUpdatedState(onPicked)
-    val latestPins by rememberUpdatedState(pins)
     var readyMap by remember { mutableStateOf<MapLibreMap?>(null) }
     val mapView = remember {
         MapLibre.getInstance(context.applicationContext)
@@ -114,7 +113,7 @@ private fun OnlineMap(modifier: Modifier, pins: List<SavedPin>, onPicked: (LatLn
                 // World overview only: no GPS or precise user location is passed to the provider.
                 map.cameraPosition = CameraPosition.Builder().target(LatLng(0.0, 0.0)).zoom(1.0).build()
                 map.addOnMapClickListener { point -> latestPicked(point); true }
-                map.setStyle(MAP_STYLE) { readyMap = map; renderPins(map, latestPins) }
+                map.setStyle(MAP_STYLE) { readyMap = map }
             }
         }
     }
@@ -140,7 +139,9 @@ private fun OnlineMap(modifier: Modifier, pins: List<SavedPin>, onPicked: (LatLn
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); destroy() }
     }
-    AndroidView(factory = { mapView }, modifier = modifier, update = { readyMap?.let { renderPins(it, pins) } })
+    // Render only when the pin list or the loaded map changes, not on unrelated recompositions.
+    LaunchedEffect(readyMap, pins) { readyMap?.let { renderPins(it, pins) } }
+    AndroidView(factory = { mapView }, modifier = modifier)
 }
 
 private fun renderPins(map: MapLibreMap, pins: List<SavedPin>) {
