@@ -13,7 +13,8 @@ private val LightColors = lightColorScheme(
     primary = Color(0xFF285B4D), onPrimary = Color.White, primaryContainer = Color(0xFFD4EADD),
     onPrimaryContainer = Color(0xFF113B30), secondary = Color(0xFFA14D31),
     secondaryContainer = Color(0xFFFFDBCC), onSecondaryContainer = Color(0xFF3C180A),
-    background = Color(0xFFF8F9F3), surface = Color(0xFFF8F9F3),
+    background = Color(0xFFF8F9F3), onBackground = Color(0xFF191D19),
+    surface = Color(0xFFF8F9F3), onSurface = Color(0xFF191D19), onSurfaceVariant = Color(0xFF404943),
     surfaceContainerLow = Color(0xFFFFFFFF), surfaceContainer = Color(0xFFECEFE7),
     surfaceContainerHigh = Color(0xFFE4EAE1),
     surfaceVariant = Color(0xFFE4EAE1), outlineVariant = Color(0xFFBFCBC0),
@@ -22,7 +23,9 @@ private val DarkColors = darkColorScheme(
     primary = Color(0xFF9BD5BB), onPrimary = Color(0xFF003828),
     primaryContainer = Color(0xFF17493B), onPrimaryContainer = Color(0xFFB7F1D5),
     secondary = Color(0xFFFFB59A), secondaryContainer = Color(0xFF78341D),
-    background = Color(0xFF111914), surface = Color(0xFF111914),
+    onSecondaryContainer = Color(0xFFFFDBCC),
+    background = Color(0xFF111914), onBackground = Color(0xFFE0E5DD),
+    surface = Color(0xFF111914), onSurface = Color(0xFFE0E5DD), onSurfaceVariant = Color(0xFFBFCBC0),
     surfaceContainerLow = Color(0xFF19231C), surfaceContainer = Color(0xFF202B23),
     surfaceContainerHigh = Color(0xFF2A352D),
     surfaceVariant = Color(0xFF3F4941), outlineVariant = Color(0xFF3F4941),
@@ -46,7 +49,7 @@ private val GuideTypography = BaseTypography.copy(
 
 @Composable
 internal fun GuideTheme(mode: String, content: @Composable () -> Unit) {
-    val dark = when (mode) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+    val dark = useDarkTheme(mode, isSystemInDarkTheme())
     MaterialTheme(colorScheme = if (dark) DarkColors else LightColors,
         typography = GuideTypography, shapes = GuideShapes, content = content)
 }

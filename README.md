@@ -25,6 +25,7 @@ The catalogue offers Qwen3 0.6B Q8, Gemma 3 1B UD-IQ1_S and Bharat Tiny Q4_K_M. 
 2. Install the APK on a compatible **arm64 Android 10+** device. An upgrade from a build signed with a different debug key may require uninstalling the old app; uninstalling deletes its local settings and saved pins.
 3. Complete or skip the introduction. In setup or **Settings → Models & packs**, optionally download and select a model. To try generated answers, open **Chat**, enable experimental chat and accept the warning separately.
 4. For Hindi voice, tap the microphone in Chat, download the voice pack if needed, and grant microphone permission. Without experimental chat, voice uses limited fixed local responses.
+5. To change the appearance, open the navigation menu, choose **Settings → App → Theme**, then choose **System**, **Light** or **Dark**. System follows the device setting; your choice is saved.
 
 The repository also has an older [alpha.3 public prerelease](https://github.com/Sarthak-Dhiman151/GhumiGhumi/releases/tag/v0.3.0-alpha.3); it does not represent the latest branch. Review [licensing](docs/LICENCES.md) and [voice licensing](docs/VOICE.md) before distributing any build. In particular, the Piper voice dataset is marked non-commercial, and runtime distribution obligations remain under review.
 

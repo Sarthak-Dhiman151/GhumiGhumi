@@ -57,6 +57,19 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('VoiceControls(model,', chat)
         self.assertIn('Intent.ACTION_DIAL', chat)
 
+    def test_dark_mode_respects_settings_and_system_bars(self) -> None:
+        theme = (JAVA / 'GuideTheme.kt').read_text()
+        main = (JAVA / 'MainActivity.kt').read_text()
+        bars = (JAVA / 'SystemBars.kt').read_text()
+        settings = (JAVA / 'ExploreScreens.kt').read_text()
+        benchmark = (JAVA / 'BenchmarkScreen.kt').read_text()
+        self.assertIn('useDarkTheme(mode, isSystemInDarkTheme())', theme)
+        self.assertIn('GuideSystemBars(window, dark)', main)
+        self.assertIn('isAppearanceLightStatusBars = !dark', bars)
+        self.assertIn('isAppearanceLightNavigationBars = !dark', bars)
+        self.assertIn('"dark" to R.string.option_dark', settings)
+        self.assertNotIn('MaterialTheme {', benchmark)
+
     def test_chat_setup_ui_keeps_warnings_and_recovery_actions(self) -> None:
         main = (JAVA / 'MainActivity.kt').read_text()
         chat = (JAVA / 'ChatScreen.kt').read_text()

@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -18,9 +20,15 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun GuideArtwork(modifier: Modifier = Modifier) {
     val corner = RoundedCornerShape(28.dp)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val sky = if (dark) listOf(Color(0xFF1A3631), Color(0xFF34423A)) else listOf(Color(0xFFD6ECE1), Color(0xFFF8E4C7))
+    val sun = if (dark) Color(0xFFC79470) else Color(0xFFE7A77E)
+    val far = if (dark) Color(0xFF4D776B) else Color(0xFF8EB7A8)
+    val middle = if (dark) Color(0xFF315A4D) else Color(0xFF3E7765)
+    val near = if (dark) Color(0xFF1B4035) else Color(0xFF245344)
     Canvas(modifier.height(176.dp).fillMaxWidth().clip(corner).background(
-        Brush.verticalGradient(listOf(Color(0xFFD6ECE1), Color(0xFFF8E4C7))), corner)) {
-        drawCircle(Color(0xFFE7A77E), radius = size.height * .15f, center = Offset(size.width * .76f, size.height * .28f))
+        Brush.verticalGradient(sky), corner)) {
+        drawCircle(sun, radius = size.height * .15f, center = Offset(size.width * .76f, size.height * .28f))
         fun ridge(color: Color, points: List<Offset>) {
             val path = Path().apply {
                 moveTo(0f, size.height)
@@ -29,8 +37,8 @@ internal fun GuideArtwork(modifier: Modifier = Modifier) {
             }
             drawPath(path, color, style = Fill)
         }
-        ridge(Color(0xFF8EB7A8), listOf(Offset(0f, .75f), Offset(.26f, .25f), Offset(.5f, .77f), Offset(.72f, .38f), Offset(1f, .76f)))
-        ridge(Color(0xFF3E7765), listOf(Offset(0f, .88f), Offset(.2f, .62f), Offset(.38f, .88f), Offset(.62f, .52f), Offset(1f, .9f)))
-        ridge(Color(0xFF245344), listOf(Offset(0f, .98f), Offset(.24f, .82f), Offset(.48f, .98f), Offset(.8f, .76f), Offset(1f, .93f)))
+        ridge(far, listOf(Offset(0f, .75f), Offset(.26f, .25f), Offset(.5f, .77f), Offset(.72f, .38f), Offset(1f, .76f)))
+        ridge(middle, listOf(Offset(0f, .88f), Offset(.2f, .62f), Offset(.38f, .88f), Offset(.62f, .52f), Offset(1f, .9f)))
+        ridge(near, listOf(Offset(0f, .98f), Offset(.24f, .82f), Offset(.48f, .98f), Offset(.8f, .76f), Offset(1f, .93f)))
     }
 }

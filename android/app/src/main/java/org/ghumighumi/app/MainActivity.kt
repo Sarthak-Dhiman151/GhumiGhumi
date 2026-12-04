@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,9 +31,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             var theme by remember { mutableStateOf(GuidePreferences.theme(this)) }
+            val dark = useDarkTheme(theme, isSystemInDarkTheme())
             GuideTheme(theme) {
-                GuideApp(onLanguage = { GuidePreferences.saveLanguage(this, it); recreate() },
-                    onTheme = { GuidePreferences.saveTheme(this, it); theme = it })
+                GuideSystemBars(window, dark)
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    GuideApp(onLanguage = { GuidePreferences.saveLanguage(this, it); recreate() },
+                        onTheme = { GuidePreferences.saveTheme(this, it); theme = it })
+                }
             }
         }
     }
