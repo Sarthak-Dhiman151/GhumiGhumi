@@ -26,6 +26,9 @@ import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
+    private val refreshController by lazy { DisplayRefreshController(this) }
+    override fun onResume() { super.onResume(); refreshController.resume() }
+    override fun onPause() { refreshController.pause(); super.onPause() }
     override fun attachBaseContext(newBase: Context) { super.attachBaseContext(GuidePreferences.localized(newBase)) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

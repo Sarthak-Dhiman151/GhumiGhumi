@@ -42,6 +42,17 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertNotIn('lastLocation', source)
         self.assertNotIn('requestLocationUpdates', source)
 
+    def test_refresh_hint_preserves_resolution_and_follows_activity(self) -> None:
+        main = (JAVA / 'MainActivity.kt').read_text()
+        display = (JAVA / 'DisplayRefreshController.kt').read_text()
+        self.assertIn('refreshController.resume()', main)
+        self.assertIn('refreshController.pause()', main)
+        self.assertIn('it.physicalWidth == active.physicalWidth', display)
+        self.assertIn('it.physicalHeight == active.physicalHeight', display)
+        self.assertIn('attrs.preferredRefreshRate = rate', display)
+        self.assertIn('unregisterDisplayListener(this)', display)
+        self.assertNotIn('preferredDisplayModeId', display)
+
     def test_map_pin_redraw_and_streaming_updates_are_bounded(self) -> None:
         map_screen = (JAVA / 'MapScreen.kt').read_text()
         service = (JAVA / 'AlphaChatService.kt').read_text()
