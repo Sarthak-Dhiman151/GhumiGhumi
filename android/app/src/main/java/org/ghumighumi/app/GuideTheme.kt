@@ -41,10 +41,10 @@ private val GuideTypography = BaseTypography.copy(
     titleLarge = BaseTypography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
     titleMedium = BaseTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
     bodyMedium = BaseTypography.bodyMedium.copy(fontSize = 16.sp, lineHeight = 24.sp),
-    bodySmall = BaseTypography.bodySmall.copy(fontSize = 16.sp, lineHeight = 24.sp),
+    bodySmall = BaseTypography.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp),
     labelLarge = BaseTypography.labelLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-    labelMedium = BaseTypography.labelMedium.copy(fontSize = 16.sp, lineHeight = 20.sp),
-    labelSmall = BaseTypography.labelSmall.copy(fontSize = 16.sp, lineHeight = 20.sp),
+    labelMedium = BaseTypography.labelMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+    labelSmall = BaseTypography.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
 )
 
 @Composable

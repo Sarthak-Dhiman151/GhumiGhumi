@@ -42,6 +42,15 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertNotIn('lastLocation', source)
         self.assertNotIn('requestLocationUpdates', source)
 
+    def test_map_pin_redraw_and_streaming_updates_are_bounded(self) -> None:
+        map_screen = (JAVA / 'MapScreen.kt').read_text()
+        service = (JAVA / 'AlphaChatService.kt').read_text()
+        self.assertIn('LaunchedEffect(readyMap, pins)', map_screen)
+        self.assertNotIn('update = { readyMap?.let { renderPins', map_screen)
+        self.assertIn('updates.shouldPublish(SystemClock.elapsedRealtime())', service)
+        self.assertIn('it.copy(text = latestText)', service)
+        self.assertIn('AlphaStage.STOPPING', service)
+
     def test_ui_keeps_adaptive_navigation_and_truthful_preview_states(self) -> None:
         main = (JAVA / 'MainActivity.kt').read_text()
         chat = (JAVA / 'ChatScreen.kt').read_text()
