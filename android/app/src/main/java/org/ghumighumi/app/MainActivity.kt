@@ -47,8 +47,8 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().windowInsetsPadding(
                         WindowInsets.systemBars.union(WindowInsets.displayCutout)
                     )) {
-                        GuideApp(onLanguage = { GuidePreferences.saveLanguage(this, it); recreate() },
-                            onTheme = { GuidePreferences.saveTheme(this, it); theme = it })
+                        GuideApp(onLanguage = { GuidePreferences.saveLanguage(this@MainActivity, it); recreate() },
+                            onTheme = { GuidePreferences.saveTheme(this@MainActivity, it); theme = it })
                     }
                 }
             }
