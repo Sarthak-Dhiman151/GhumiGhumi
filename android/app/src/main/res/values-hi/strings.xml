@@ -248,4 +248,23 @@
     <string name="example_hospital">नज़दीकी अस्पताल</string>
     <string name="example_driving">रात में वाहन चलाने के सुझाव</string>
     <string name="chat_placeholder">कुछ पूछिए</string>
+    <string name="model_tier_lite">लाइट</string>
+    <string name="model_tier_standard">स्टैंडर्ड</string>
+    <string name="model_tier_plus">प्लस</string>
+    <string name="model_tier_unassigned">अनिर्धारित</string>
+    <string name="model_detected_ram">कुल RAM: %1$.1f GB</string>
+    <string name="model_ram_unknown">कुल RAM: उपलब्ध नहीं</string>
+    <string name="model_how_recommend">हम अनुशंसा कैसे करते हैं</string>
+    <string name="model_advanced">उन्नत विकल्प</string>
+    <string name="model_languages_unverified">भाषाएँ: समर्थन की स्वतंत्र पुष्टि नहीं हुई</string>
+    <string name="model_hindi_untested">हिंदी गुणवत्ता: स्वतंत्र परीक्षण नहीं हुआ</string>
+    <string name="model_ip_notice">मॉडल डाउनलोड प्रदाता को आपका IP पता मिलता है।</string>
+    <string name="region_coming_soon">%1$s · जल्द आएगा</string>
+    <string name="region_size_unknown">अनुमानित आकार: अभी ज्ञात नहीं।</string>
+    <string name="section_expanded">खुला हुआ</string>
+    <string name="section_collapsed">बंद</string>
+    <string name="voice_size_privacy">डाउनलोड: %1$.1f MB। मॉडल प्रदाता को आपका IP पता मिलता है।</string>
+    <string name="status_no_tier">मॉडल: कोई चयन नहीं</string>
+    <string name="status_tier">स्तर: %1$s</string>
+    <string name="packs_coming_title">क्षेत्र पैक · जल्द आएगा</string>
 </resources>

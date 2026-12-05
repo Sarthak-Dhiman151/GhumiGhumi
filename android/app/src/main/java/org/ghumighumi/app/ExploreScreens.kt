@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -49,15 +50,13 @@ internal fun SafetyScreen() {
 
 @Composable
 internal fun SettingsScreen(language: String, theme: String, onLanguage: (String) -> Unit, onTheme: (String) -> Unit,
-                            onBenchmark: () -> Unit) {
+                            onBenchmark: () -> Unit, onNavigate: (Int) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)) {
-            SectionTitle(stringResource(R.string.nav_settings), stringResource(R.string.settings_subtitle))
-        }
-        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
+        SettingsQuickNavigation(onNavigate)
+        TabRow(selectedTabIndex = tab, modifier = Modifier.fillMaxWidth()) {
             listOf(R.string.settings_models_tab, R.string.settings_app_tab, R.string.settings_info_tab).forEachIndexed { index, title ->
-                Tab(selected = tab == index, onClick = { tab = index }, text = { Text(stringResource(title), maxLines = 1) })
+                Tab(selected = tab == index, onClick = { tab = index }, text = { Text(stringResource(title)) })
             }
         }
         val scroll = key(tab) { rememberScrollState() }
@@ -65,22 +64,24 @@ internal fun SettingsScreen(language: String, theme: String, onLanguage: (String
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (tab) {
                 0 -> {
-                    InfoCard(Icons.Default.Layers, stringResource(R.string.packs_title), stringResource(R.string.packs_description))
-                    listOf(R.string.region_kullu, R.string.region_shimla, R.string.region_rishikesh).forEach { region ->
-                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(stringResource(region), style = MaterialTheme.typography.titleMedium)
-                                Text(stringResource(R.string.not_available), style = MaterialTheme.typography.bodyMedium)
-                            }
+                    SettingsExpandableCard(Icons.Default.Layers, R.string.packs_coming_title) {
+                        Text(stringResource(R.string.packs_description), style = MaterialTheme.typography.bodyMedium)
+                        listOf(R.string.region_kullu, R.string.region_shimla, R.string.region_rishikesh).forEach { region ->
+                            Text(stringResource(R.string.region_coming_soon, stringResource(region)),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                         }
+                        Text(stringResource(R.string.region_size_unknown), style = MaterialTheme.typography.bodySmall)
                     }
                     ModelSettingsCard()
                     VoiceSetupCard()
                 }
                 1 -> {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Default.Language, contentDescription = null)
+                                Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
+                            }
                             SettingsRadioGroup(language, listOf("system" to R.string.option_system, "en" to R.string.option_english,
                                 "hi" to R.string.option_hindi, "hi-Latn" to R.string.option_hinglish), onLanguage)
                             HorizontalDivider()
@@ -95,6 +96,28 @@ internal fun SettingsScreen(language: String, theme: String, onLanguage: (String
                     InfoCard(Icons.Default.Info, stringResource(R.string.credits_title), stringResource(R.string.attribution))
                     if (BuildConfig.DEBUG) OutlinedButton(onClick = onBenchmark) { Text(stringResource(R.string.open_benchmark)) }
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SettingsQuickNavigation(onNavigate: (Int) -> Unit) {
+    val destinations = listOf(
+        Triple(0, R.string.nav_chat, Icons.Default.Chat),
+        Triple(1, R.string.nav_nearby, Icons.Default.Place),
+        Triple(2, R.string.nav_map, Icons.Default.Map),
+        Triple(3, R.string.nav_safety, Icons.Default.Security),
+    )
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        destinations.forEach { (index, label, icon) ->
+            TextButton(onClick = { onNavigate(index) }, modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(stringResource(label))
             }
         }
     }

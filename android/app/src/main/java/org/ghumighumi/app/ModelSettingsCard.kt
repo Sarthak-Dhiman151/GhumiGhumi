@@ -11,6 +11,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -59,8 +67,13 @@ internal fun ModelSettingsCard() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.model_choose_title), style = MaterialTheme.typography.titleLarge)
         Text(stringResource(R.string.model_catalog_intro), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.model_recommend_disclaimer), style = MaterialTheme.typography.bodySmall)
-        Text(stringResource(R.string.model_catalog_privacy), style = MaterialTheme.typography.bodySmall)
+        Text(if (memory > 0) stringResource(R.string.model_detected_ram, memory / 1_000_000_000.0)
+            else stringResource(R.string.model_ram_unknown), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.model_ip_notice), style = MaterialTheme.typography.bodySmall)
+        SettingsExpandableCard(Icons.Default.Info, R.string.model_how_recommend) {
+            Text(stringResource(R.string.model_recommend_disclaimer), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.model_catalog_privacy), style = MaterialTheme.typography.bodySmall)
+        }
         Text(stringResource(R.string.model_gate_detail), style = MaterialTheme.typography.bodyMedium)
         if (selected != null) {
             Text(stringResource(R.string.model_probe_detail), style = MaterialTheme.typography.bodySmall)
@@ -79,7 +92,8 @@ internal fun ModelSettingsCard() {
                 }) { Text(stringResource(R.string.model_probe_button)) }
             }
         }
-        ModelCatalog.models.forEach { model ->
+        // Tier labels group the existing pinned models; selection and the RAM heuristic are unchanged.
+        ModelCatalog.models.sortedBy { when (it.id) { "gemma" -> 0; "qwen" -> 1; else -> 2 } }.forEach { model ->
             key(model.id) {
                 CatalogModelCard(model = model, recommended = model.id == recommended, selected = model.id == selected,
                     work = current?.takeIf { it.tags.contains(ModelCatalog.tag(model.id)) }, anyActive = active != null || probing,
@@ -126,18 +140,37 @@ private fun CatalogModelCard(model: CatalogModel, recommended: Boolean, selected
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Memory, contentDescription = null)
+                Text(stringResource(modelTierResource(model.id)), style = MaterialTheme.typography.titleMedium)
+            }
             Text(model.title, style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.model_variant_size, model.variant, config.sizeBytes / 1_000_000.0))
-            if (recommended) Text(stringResource(R.string.model_recommended), color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.model_languages_unverified), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.model_hindi_untested), style = MaterialTheme.typography.bodySmall)
+            if (recommended) Surface(shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+                Text(stringResource(R.string.model_recommended), Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium)
+            }
             if (selected) Text(stringResource(R.string.model_selected), color = MaterialTheme.colorScheme.primary)
             if (model.id == "gemma") Text(stringResource(R.string.model_gemma_terms), style = MaterialTheme.typography.bodySmall)
-            var showIntegrity by remember { mutableStateOf(false) }
-            TextButton(onClick = { showIntegrity = !showIntegrity }) {
-                Text(stringResource(if (showIntegrity) R.string.model_hide_integrity else R.string.model_show_integrity))
+            var advanced by rememberSaveable { mutableStateOf(false) }
+            val advancedState = stringResource(if (advanced) R.string.section_expanded else R.string.section_collapsed)
+            TextButton(onClick = { advanced = !advanced }, modifier = Modifier.heightIn(min = 48.dp)
+                .semantics { stateDescription = advancedState }) {
+                Text(stringResource(R.string.model_advanced))
+                Icon(if (advanced) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
             }
-            if (showIntegrity) {
-                Text(stringResource(R.string.model_hash_label), style = MaterialTheme.typography.labelMedium)
-                SelectionContainer { Text(config.sha256, style = MaterialTheme.typography.bodySmall) }
+            if (advanced) {
+                var showIntegrity by remember { mutableStateOf(false) }
+                TextButton(onClick = { showIntegrity = !showIntegrity }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(if (showIntegrity) R.string.model_hide_integrity else R.string.model_show_integrity))
+                }
+                if (showIntegrity) {
+                    Text(stringResource(R.string.model_hash_label), style = MaterialTheme.typography.labelMedium)
+                    SelectionContainer { Text(config.sha256, style = MaterialTheme.typography.bodySmall) }
+                }
             }
             when {
                 active && removing -> { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()); Text(stringResource(R.string.model_removing)) }

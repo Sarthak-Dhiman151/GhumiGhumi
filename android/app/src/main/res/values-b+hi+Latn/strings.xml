@@ -248,4 +248,23 @@
     <string name="example_hospital">Nearest hospital</string>
     <string name="example_driving">Night driving tips</string>
     <string name="chat_placeholder">Kuch poochhiye</string>
+    <string name="model_tier_lite">Lite</string>
+    <string name="model_tier_standard">Standard</string>
+    <string name="model_tier_plus">Plus</string>
+    <string name="model_tier_unassigned">Nirdharit nahi</string>
+    <string name="model_detected_ram">Kul RAM: %1$.1f GB</string>
+    <string name="model_ram_unknown">Kul RAM: uplabdh nahi</string>
+    <string name="model_how_recommend">Hum sujhav kaise dete hain</string>
+    <string name="model_advanced">Advanced</string>
+    <string name="model_languages_unverified">Bhasha: support ki alag se jaanch nahi hui</string>
+    <string name="model_hindi_untested">Hindi quality: alag se jaanch nahi hui</string>
+    <string name="model_ip_notice">Model download provider ko aapka IP address milta hai.</string>
+    <string name="region_coming_soon">%1$s · Jald aayega</string>
+    <string name="region_size_unknown">Anumanit size: abhi pata nahi.</string>
+    <string name="section_expanded">Khula</string>
+    <string name="section_collapsed">Band</string>
+    <string name="voice_size_privacy">Download: %1$.1f MB. Model provider ko aapka IP address milta hai.</string>
+    <string name="status_no_tier">Model: koi chayan nahi</string>
+    <string name="status_tier">Tier: %1$s</string>
+    <string name="packs_coming_title">Region packs · Jald aayega</string>
 </resources>
