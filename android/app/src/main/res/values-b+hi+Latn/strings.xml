@@ -229,6 +229,7 @@
     <string name="intro_privacy_detail">Session ke dauran chat aapke device par rehti hai. Model aur voice downloads aur optional online map apne providers se judte hain. Setup skip karke baad mein laut sakte hain.</string>
     <string name="intro_progress">Page %1$d / %2$d</string>
     <string name="open_navigation">Navigation menu kholein</string>
+    <string name="close_navigation">Navigation menu band karein</string>
     <string name="chat_options">Chat options</string>
     <string name="home_mode_local">Sirf local checks · Alpha</string>
     <string name="home_mode_model">Unverified model chat · Alpha</string>
@@ -236,4 +237,15 @@
     <string name="home_subtitle">Voice se poochhein ya sawaal likhein.</string>
     <string name="home_tap_voice">Hindi bolne ke liye dabayein</string>
     <string name="home_driver_note">App use karne se pehle surakshit jagah par gaadi rokein. Travel ya safety faislon ke liye is preview par bharosa na karein.</string>
+    <string name="sos_button">SOS</string>
+    <string name="download_region_pack">Region pack download karein</string>
+    <string name="status_online">Online (verified network)</string>
+    <string name="status_offline">Offline / unverified network</string>
+    <string name="status_no_pack">Koi region pack nahi</string>
+    <string name="status_no_model">Model tier: jaancha nahi · koi model nahi</string>
+    <string name="status_model">Model tier: jaancha nahi · %1$s (%2$s)</string>
+    <string name="example_kasol">Kasol kaise jaayein?</string>
+    <string name="example_hospital">Nearest hospital</string>
+    <string name="example_driving">Night driving tips</string>
+    <string name="chat_placeholder">Kuch poochhiye</string>
 </resources>

@@ -22,7 +22,7 @@ New installations see a skippable four-page introduction before the optional in-
 
 ## Voice-first home and navigation
 
-The empty chat screen has a large Hindi voice entry and a text composer. Chat options expose experimental-chat consent and model setup; the active mode and unverified warning remain visible. A navigation drawer provides Chat, Nearby, Map, Safety and Settings, while Safety also remains directly accessible from the top bar. The home screen tells users to park safely before interacting: this preview is not a validated hands-free driving system. Voice, accessibility, navigation, keyboard and large-text layouts still require real-device testing.
+The empty chat screen has a large Hindi voice entry and a text composer. The warning card opens the existing consent dialog and links to the packs section in Settings; packs cannot yet be downloaded. Model and voice setup remain in Settings. The status strip reports Android’s validated-network state, no installed pack, and the selected model and quantization (not a verified device capability). Example prompts only fill the composer. A voice animation appears only during active listening. The SOS control opens a model-free 112 dialer card; state helplines and coordinates are unavailable in this build. A collapsible navigation drawer provides Chat, Nearby, Map, Safety and Settings; use the menu button to open it and the close button, back action or outside tap to dismiss it. The home screen tells users to park safely before interacting: this preview is not a validated hands-free driving system. Voice, accessibility, navigation, keyboard and large-text layouts still require real-device testing.
 
 ## Display and performance investigation
 

@@ -65,8 +65,6 @@ internal fun SettingsScreen(language: String, theme: String, onLanguage: (String
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (tab) {
                 0 -> {
-                    ModelSettingsCard()
-                    VoiceSetupCard()
                     InfoCard(Icons.Default.Layers, stringResource(R.string.packs_title), stringResource(R.string.packs_description))
                     listOf(R.string.region_kullu, R.string.region_shimla, R.string.region_rishikesh).forEach { region ->
                         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
@@ -76,6 +74,8 @@ internal fun SettingsScreen(language: String, theme: String, onLanguage: (String
                             }
                         }
                     }
+                    ModelSettingsCard()
+                    VoiceSetupCard()
                 }
                 1 -> {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {

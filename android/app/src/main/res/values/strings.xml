@@ -229,6 +229,7 @@
     <string name="intro_privacy_detail">Chat stays on your device during the session. Model and voice downloads, and the optional online map, contact their providers. You can skip setup and return later.</string>
     <string name="intro_progress">Page %1$d of %2$d</string>
     <string name="open_navigation">Open navigation menu</string>
+    <string name="close_navigation">Close navigation menu</string>
     <string name="chat_options">Chat options</string>
     <string name="home_mode_local">Local checks only · Alpha</string>
     <string name="home_mode_model">Unverified model chat · Alpha</string>
@@ -236,4 +237,15 @@
     <string name="home_subtitle">Ask by voice or type a question.</string>
     <string name="home_tap_voice">Tap to speak Hindi</string>
     <string name="home_driver_note">Park safely before using the app. Do not rely on this preview for travel or safety decisions.</string>
+    <string name="sos_button">SOS</string>
+    <string name="download_region_pack">Download region pack</string>
+    <string name="status_online">Online (validated network)</string>
+    <string name="status_offline">Offline / unverified network</string>
+    <string name="status_no_pack">No region pack</string>
+    <string name="status_no_model">Model tier: not assessed · no model</string>
+    <string name="status_model">Model tier: not assessed · %1$s (%2$s)</string>
+    <string name="example_kasol">Kasol kaise jaayein?</string>
+    <string name="example_hospital">Nearest hospital</string>
+    <string name="example_driving">Night driving tips</string>
+    <string name="chat_placeholder">Ask a question</string>
 </resources>

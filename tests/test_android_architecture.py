@@ -67,8 +67,15 @@ class AndroidArchitectureTest(unittest.TestCase):
         chat = (JAVA / 'ChatScreen.kt').read_text()
         self.assertIn('ModalNavigationDrawer(', main)
         self.assertIn('NavigationDrawerItem(', main)
-        self.assertIn('onSafety = { selected = 3 }', main)
+        # App navigation belongs in the drawer, not in a bottom navigation panel.
+        for bottom_navigation in ('bottomBar =', 'NavigationBar(', 'BottomNavigation('):
+            self.assertNotIn(bottom_navigation, main)
+        for destination in ('nav_chat', 'nav_nearby', 'nav_map', 'nav_safety', 'nav_settings'):
+            self.assertIn(f'Destination(R.string.{destination}', main)
+        self.assertIn('onClick = { selected = index; scope.launch { drawer.close() } }', main)
         self.assertIn('R.string.open_navigation', main)
+        self.assertIn('R.string.close_navigation', main)
+        self.assertNotIn('onSafety', main)
         self.assertIn('BackHandler(enabled = selected != 0', main)
         self.assertIn('FilledIconButton(onClick = { voiceOpen = true }', chat)
         self.assertIn('R.string.home_driver_note', chat)
@@ -76,6 +83,61 @@ class AndroidArchitectureTest(unittest.TestCase):
         self.assertIn('R.string.source_local_checks', chat)
         self.assertIn('VoiceControls(model,', chat)
         self.assertIn('Intent.ACTION_DIAL', chat)
+
+    def test_all_screens_inset_system_bars_and_display_cutouts(self) -> None:
+        main = (JAVA / 'MainActivity.kt').read_text()
+        chat = (JAVA / 'ChatScreen.kt').read_text()
+        activity = main[main.index('class MainActivity'):main.index('private data class Destination')]
+        self.assertIn('WindowInsets.systemBars.union(WindowInsets.displayCutout)', activity)
+        self.assertLess(activity.index('.windowInsetsPadding('), activity.index('GuideApp('))
+        # Keyboard insets remain handled by chat rather than the app-wide wrapper.
+        self.assertIn('.imePadding()', chat)
+        self.assertNotIn('WindowInsets.ime', activity)
+
+    def test_chat_ui_shows_truthful_status_and_model_free_emergency(self) -> None:
+        main = (JAVA / 'MainActivity.kt').read_text()
+        chat = (JAVA / 'ChatScreen.kt').read_text()
+        status = (JAVA / 'ChatStatusStrip.kt').read_text()
+        emergency = (JAVA / 'EmergencyUi.kt').read_text()
+        voice = (JAVA / 'VoiceControls.kt').read_text()
+        self.assertIn('enableEdgeToEdge()', main)
+        self.assertIn('ChatStatusStrip()', main)
+        self.assertIn('NET_CAPABILITY_VALIDATED', status)
+        self.assertIn('R.string.status_no_pack', status)
+        self.assertIn('rememberSelectedModel()', status)
+        self.assertIn('R.string.chat_unavailable', chat)
+        self.assertIn('R.string.download_region_pack', chat)
+        self.assertIn('onClick = { showConsent = true }', chat)
+        self.assertIn('onClick = { question = prompt }', chat)
+        self.assertIn('scroll.scrollToItem(turns.lastIndex + 1)', chat)
+        self.assertIn('EmergencyButton(onClick = { coordinator.stop(); showEmergency = true })', voice)
+        self.assertIn('phase == VoicePhase.LISTENING', voice)
+        self.assertIn('Intent.ACTION_DIAL', emergency)
+        self.assertIn('tel:112', emergency)
+        for forbidden in ('ChatRouter', 'AlphaChat', 'LocalSession', 'requestLocationUpdates'):
+            self.assertNotIn(forbidden, emergency)
+        for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
+            root = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
+            names = {entry.attrib.get('name') for entry in root}
+            for name in ('sos_button', 'download_region_pack', 'status_online', 'status_offline',
+                         'status_no_pack', 'status_no_model', 'status_model', 'example_kasol',
+                         'example_hospital', 'example_driving', 'chat_placeholder'):
+                self.assertIn(name, names)
+
+    def test_amber_and_alpha_chip_color_pairs_meet_text_contrast(self) -> None:
+        def luminance(hex_color: str) -> float:
+            channels = [int(hex_color[i:i+2], 16) / 255 for i in (0, 2, 4)]
+            linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in channels]
+            return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2]
+        chat = (JAVA / 'ChatScreen.kt').read_text().upper()
+        theme = (JAVA / 'GuideTheme.kt').read_text().upper()
+        for background, foreground in (('FFE6A5', '3B2700'), ('553A00', 'FFDEA0'),
+                                       ('FFDBCC', '3C180A'), ('78341D', 'FFDBCC')):
+            source = chat if background in ('FFE6A5', '553A00') else theme
+            self.assertIn(background, source)
+            self.assertIn(foreground, source)
+            a, b = sorted((luminance(background), luminance(foreground)))
+            self.assertGreaterEqual((b + .05) / (a + .05), 4.5)
 
     def test_dark_mode_respects_settings_and_system_bars(self) -> None:
         theme = (JAVA / 'GuideTheme.kt').read_text()
@@ -110,7 +172,7 @@ class AndroidArchitectureTest(unittest.TestCase):
             for name in ('setup_optional', 'model_show_integrity', 'model_hide_integrity',
                          'chat_warning_short', 'chat_safety_details', 'chat_jump_latest',
                          'voice_mode_local', 'voice_mode_model', 'voice_wait_generation',
-                         'open_navigation', 'chat_options', 'home_mode_local', 'home_mode_model',
+                         'open_navigation', 'close_navigation', 'chat_options', 'home_mode_local', 'home_mode_model',
                          'home_title', 'home_subtitle', 'home_tap_voice', 'home_driver_note'):
                 self.assertIn(name, names)
 

@@ -84,3 +84,26 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title 'GhumiGhumi 0.3.0-alpha.3 — Material UI and voice preview' \
             --notes-file docs/ALPHA_03_RELEASE_NOTES.md
+
+  publish-alpha-07:
+    # One-time, explicitly requested prerelease; ordinary pushes never publish.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/fe06240b-ghumighumi' && contains(github.event.head_commit.message, '[publish-alpha-0.3.0-alpha.7]')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghumighumi-alpha-debug
+          path: alpha
+      - name: Verify artifact checksum and publish debug prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd alpha && sha256sum -c app-debug.apk.sha256)
+          gh release create v0.3.0-alpha.7 alpha/app-debug.apk alpha/app-debug.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'GhumiGhumi 0.3.0-alpha.7 — debug preview' \
+            --notes-file docs/ALPHA_07_RELEASE_NOTES.md

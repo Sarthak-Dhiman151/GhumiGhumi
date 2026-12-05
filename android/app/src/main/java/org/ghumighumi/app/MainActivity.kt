@@ -3,6 +3,7 @@ package org.ghumighumi.app
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -32,14 +33,23 @@ class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) { super.attachBaseContext(GuidePreferences.localized(newBase)) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             var theme by remember { mutableStateOf(GuidePreferences.theme(this)) }
             val dark = useDarkTheme(theme, isSystemInDarkTheme())
             GuideTheme(theme) {
                 GuideSystemBars(window, dark)
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    GuideApp(onLanguage = { GuidePreferences.saveLanguage(this, it); recreate() },
-                        onTheme = { GuidePreferences.saveTheme(this, it); theme = it })
+                    // Android 15 enforces edge-to-edge: keep every screen and drawer clear of
+                    // system bars and display cutouts, including landscape side cutouts.
+                    // Consume these insets here so nested Scaffold/onboarding padding does not
+                    // apply them twice. Leave IME insets to the chat composer.
+                    Box(Modifier.fillMaxSize().windowInsetsPadding(
+                        WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                    )) {
+                        GuideApp(onLanguage = { GuidePreferences.saveLanguage(this@MainActivity, it); recreate() },
+                            onTheme = { GuidePreferences.saveTheme(this@MainActivity, it); theme = it })
+                    }
                 }
             }
         }
@@ -59,18 +69,31 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var showBenchmark by rememberSaveable { mutableStateOf(false) }
     var theme by remember { mutableStateOf(GuidePreferences.theme(context)) }
+    var showEmergency by rememberSaveable { mutableStateOf(false) }
+    if (showEmergency) EmergencyDialog(onDismiss = { showEmergency = false })
     if (showIntro) {
-        OnboardingScreen(onComplete = {
-            context.getSharedPreferences("guide_settings", 0).edit().putBoolean("intro_seen", true).apply()
-            showIntro = false
-        })
+        Column(Modifier.fillMaxSize()) {
+            EmergencyTopBar(onEmergency = { showEmergency = true })
+            Box(Modifier.weight(1f)) {
+                OnboardingScreen(onComplete = {
+                    context.getSharedPreferences("guide_settings", 0).edit().putBoolean("intro_seen", true).apply()
+                    showIntro = false
+                })
+            }
+        }
     } else if (showSetup) {
-        ModelSetupScreen(onContinue = {
-            context.getSharedPreferences("guide_settings", 0).edit().putBoolean("voice_setup_seen", true).apply()
-            showSetup = false
-        })
+        Column(Modifier.fillMaxSize()) {
+            EmergencyTopBar(onEmergency = { showEmergency = true })
+            Box(Modifier.weight(1f)) {
+                ModelSetupScreen(onContinue = {
+                    context.getSharedPreferences("guide_settings", 0).edit().putBoolean("voice_setup_seen", true).apply()
+                    showSetup = false
+                })
+            }
+        }
     } else if (showBenchmark && BuildConfig.DEBUG) {
         Column {
+            EmergencyTopBar(onEmergency = { showEmergency = true })
             TextButton(onClick = { showBenchmark = false }) { Text(stringResource(R.string.back)) }
             BenchmarkScreen()
         }
@@ -85,11 +108,18 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
             ModalDrawerSheet {
                 Column(Modifier.widthIn(max = 360.dp).fillMaxHeight().verticalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 16.dp)) {
-                    Text(stringResource(R.string.app_name), Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        style = MaterialTheme.typography.titleLarge)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 16.dp),
+                            style = MaterialTheme.typography.titleLarge)
+                        IconButton(onClick = { scope.launch { drawer.close() } }, modifier = Modifier.size(56.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close_navigation))
+                        }
+                    }
                     Text(stringResource(R.string.alpha_badge), Modifier.padding(horizontal = 16.dp),
                         style = MaterialTheme.typography.labelMedium)
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(8.dp))
+                    EmergencyButton(onClick = { showEmergency = true })
+                    Spacer(Modifier.height(8.dp))
                     screens.forEachIndexed { index, destination ->
                         NavigationDrawerItem(label = { Text(stringResource(destination.title)) },
                             selected = selected == index, icon = { Icon(destination.icon, contentDescription = null) },
@@ -99,13 +129,16 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
             }
         }) {
             Scaffold(topBar = {
-                HomeTopBar(title = screens[selected].title, onMenu = { scope.launch { drawer.open() } },
-                    onSafety = { selected = 3 })
+                Column {
+                    HomeTopBar(title = screens[selected].title, onMenu = { scope.launch { drawer.open() } },
+                        onEmergency = { showEmergency = true })
+                    ChatStatusStrip()
+                }
             }) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
                     Box(Modifier.widthIn(max = 840.dp).fillMaxWidth().fillMaxHeight()) {
                         when (selected) {
-                            0 -> ChatScreen(onOpenSettings = { selected = 4 })
+                            0 -> ChatScreen(onOpenSettings = { selected = 4 }, onOpenPacks = { selected = 4 })
                             1 -> NearbyScreen()
                             2 -> MapScreen()
                             3 -> SafetyScreen()
@@ -122,7 +155,7 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
 }
 
 @Composable
-private fun HomeTopBar(title: Int, onMenu: () -> Unit, onSafety: () -> Unit) {
+private fun HomeTopBar(title: Int, onMenu: () -> Unit, onEmergency: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -130,17 +163,16 @@ private fun HomeTopBar(title: Int, onMenu: () -> Unit, onSafety: () -> Unit) {
                 Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.open_navigation))
             }
             Text(stringResource(title), modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            TextButton(onClick = onSafety, modifier = Modifier.heightIn(min = 56.dp)) {
-                Icon(Icons.Default.Security, contentDescription = null)
-                Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.nav_safety))
-            }
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 2)
+            AlphaChip()
+            Spacer(Modifier.width(4.dp))
+            EmergencyButton(onClick = onEmergency)
         }
     }
 }
 
 @Composable
-private fun GuideTopBar(onSettings: (() -> Unit)? = null) {
+private fun GuideTopBar() {
     Surface(color = MaterialTheme.colorScheme.surface) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -156,9 +188,6 @@ private fun GuideTopBar(onSettings: (() -> Unit)? = null) {
                     Text(stringResource(R.string.brand_subtitle), style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            }
-            if (onSettings != null) IconButton(onClick = onSettings) {
-                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
             }
             Spacer(Modifier.width(8.dp))
             Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer,
