@@ -198,7 +198,7 @@ class AndroidArchitectureTest(unittest.TestCase):
         removal = (JAVA / 'ModelRemovalWorker.kt').read_text()
         screen = (JAVA / 'ExploreScreens.kt').read_text()
         main = (JAVA / 'MainActivity.kt').read_text()
-        self.assertIn('ScrollableTabRow(', screen)
+        self.assertIn('TabRow(selectedTabIndex = tab, modifier = Modifier.fillMaxWidth())', screen)
         self.assertIn('selectableGroup()', screen)
         self.assertIn('ModelFiles.verify(', settings)
         self.assertIn('ExistingWorkPolicy.KEEP', settings)
@@ -217,6 +217,48 @@ class AndroidArchitectureTest(unittest.TestCase):
             names = {entry.attrib.get('name') for entry in strings}
             for name in ('settings_models_tab', 'settings_app_tab', 'settings_info_tab',
                          'model_gate_detail', 'model_verify', 'model_remove', 'model_repair'):
+                self.assertIn(name, names)
+
+    def test_settings_layout_preserves_actions_and_truthful_status(self) -> None:
+        main = (JAVA / 'MainActivity.kt').read_text()
+        screen = (JAVA / 'ExploreScreens.kt').read_text()
+        settings = (JAVA / 'ModelSettingsCard.kt').read_text()
+        shared = (JAVA / 'SettingsComponents.kt').read_text()
+        status = (JAVA / 'ChatStatusStrip.kt').read_text()
+        emergency = (JAVA / 'EmergencyUi.kt').read_text()
+        voice = (JAVA / 'VoiceSetupCard.kt').read_text()
+        self.assertIn('onNavigate = { selected = it }', main)
+        for index, name in enumerate(('chat', 'nearby', 'map', 'safety')):
+            self.assertIn(f'Triple({index}, R.string.nav_{name}', screen)
+        self.assertIn('onClick = { onNavigate(index) }', screen)
+        self.assertIn('FlowRow(', status)
+        self.assertNotIn('.horizontalScroll(', status)
+        self.assertIn('NET_CAPABILITY_VALIDATED', status)
+        self.assertIn('R.string.status_no_pack', status)
+        self.assertIn('R.string.status_tier', status)
+        self.assertIn('Color(0xFFB00020)', emergency)
+        self.assertIn('contentColor = Color.White', emergency)
+        self.assertIn('minWidth = 48.dp', emergency)
+        self.assertIn('R.string.packs_coming_title', screen)
+        self.assertIn('R.string.region_size_unknown', screen)
+        self.assertIn('R.string.model_how_recommend', settings)
+        self.assertIn('ModelCatalog.recommend(memory)', settings)
+        self.assertIn('R.string.model_hindi_untested', settings)
+        self.assertIn('R.string.model_languages_unverified', settings)
+        self.assertLess(settings.index('R.string.model_advanced'), settings.index('R.string.model_show_integrity'))
+        for tier in ('lite', 'standard', 'plus'):
+            self.assertIn('R.string.model_tier_' + tier, shared)
+        self.assertIn('VoicePack.totalBytes', voice)
+        self.assertIn('R.string.voice_size_privacy', voice)
+        self.assertIn('R.string.voice_license_notice', voice)
+        self.assertLess(voice.index('R.string.voice_size_privacy'), voice.index('R.string.voice_download_button'))
+        self.assertIn('NetworkType.CONNECTED', voice)
+        for folder in ('values', 'values-hi', 'values-b+hi+Latn'):
+            root = ET.parse(ROOT / 'android/app/src/main/res' / folder / 'strings.xml').getroot()
+            names = {entry.attrib.get('name') for entry in root}
+            for name in ('model_tier_lite', 'model_tier_standard', 'model_tier_plus', 'model_detected_ram',
+                         'model_ram_unknown', 'model_how_recommend', 'model_advanced', 'model_languages_unverified',
+                         'model_hindi_untested', 'region_size_unknown', 'packs_coming_title', 'voice_size_privacy'):
                 self.assertIn(name, names)
 
     def test_catalog_probe_cannot_receive_or_show_user_questions(self) -> None:

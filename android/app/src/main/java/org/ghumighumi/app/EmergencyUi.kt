@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,11 +27,10 @@ internal fun AlphaChip() {
 
 @Composable
 internal fun EmergencyButton(onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp),
+    Button(onClick = onClick, modifier = Modifier.sizeIn(minHeight = 48.dp, minWidth = 48.dp),
         contentPadding = PaddingValues(horizontal = 12.dp),
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer)) {
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFFB00020), contentColor = Color.White)) {
         Text(stringResource(R.string.sos_button))
     }
 }

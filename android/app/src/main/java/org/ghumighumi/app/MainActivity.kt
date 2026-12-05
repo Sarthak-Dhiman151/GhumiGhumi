@@ -145,7 +145,7 @@ private fun GuideApp(onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
                             4 -> SettingsScreen(GuidePreferences.language(context), theme,
                                 onLanguage = onLanguage,
                                 onTheme = { theme = it; onTheme(it) },
-                                onBenchmark = { showBenchmark = true })
+                                onBenchmark = { showBenchmark = true }, onNavigate = { selected = it })
                         }
                     }
                 }

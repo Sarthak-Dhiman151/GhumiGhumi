@@ -6,9 +6,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,20 +42,29 @@ private fun rememberValidatedNetwork(): Boolean {
     return online
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChatStatusStrip() {
     val online = rememberValidatedNetwork()
     val selected = rememberSelectedModel()
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(if (online) R.string.status_online else R.string.status_offline),
-                style = MaterialTheme.typography.labelMedium)
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatusChip(stringResource(if (online) R.string.status_online else R.string.status_offline))
             // Region pack installation is not implemented: never invent a pack name or date.
-            Text(stringResource(R.string.status_no_pack), style = MaterialTheme.typography.labelMedium)
-            Text(if (selected == null) stringResource(R.string.status_no_model)
-                else stringResource(R.string.status_model, selected.title, selected.variant),
-                style = MaterialTheme.typography.labelMedium)
+            StatusChip(stringResource(R.string.status_no_pack))
+            StatusChip(if (selected == null) stringResource(R.string.status_no_tier)
+                else stringResource(R.string.status_tier, stringResource(modelTierResource(selected.id))))
         }
+    }
+}
+
+
+@Composable
+private fun StatusChip(label: String) {
+    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface) {
+        Text(label, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall)
     }
 }
