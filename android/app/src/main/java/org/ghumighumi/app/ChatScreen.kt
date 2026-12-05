@@ -15,6 +15,9 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,7 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
 
 @Composable
-internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = viewModel()) {
+internal fun ChatScreen(onOpenSettings: () -> Unit = {}, onOpenPacks: () -> Unit = {}, model: ChatViewModel = viewModel()) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val connection = remember(context) { AlphaChatConnection(context) }
@@ -51,9 +54,9 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
     var followLatest by remember { mutableStateOf(true) }
     suspend fun scrollToLatest() {
         if (turns.isNotEmpty()) {
-            // The empty-state row and the first turn share index 0, but not identity.
+            // The warning occupies item 0; conversation turns begin at item 1.
             if (scroll.layoutInfo.visibleItemsInfo.lastOrNull()?.key != turns.last().id) {
-                scroll.scrollToItem(turns.lastIndex)
+                scroll.scrollToItem(turns.lastIndex + 1)
             }
             scroll.scrollBy(scroll.layoutInfo.visibleItemsInfo.lastOrNull()?.size?.toFloat() ?: 0f)
         }
@@ -130,7 +133,6 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
                     showChatOptions = false
                     if (alphaEnabled) alphaEnabled = false else showConsent = true
                 }) { Text(stringResource(if (alphaEnabled) R.string.alpha_chat_disable else R.string.alpha_chat_enable)) }
-                TextButton(onClick = { showChatOptions = false; onOpenSettings() }) { Text(stringResource(R.string.voice_open_models)) }
                 if (connection.failed && alphaEnabled) TextButton(onClick = {
                     showChatOptions = false; connection.disconnect(); connection.connect()
                 }) { Text(stringResource(R.string.chat_retry_connection)) }
@@ -157,6 +159,29 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
         LazyColumn(state = scroll, modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item(key = "warning") {
+                val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                val amber = if (dark) Color(0xFF553A00) else Color(0xFFFFE6A5)
+                val onAmber = if (dark) Color(0xFFFFDEA0) else Color(0xFF3B2700)
+                Surface(shape = MaterialTheme.shapes.medium, color = amber, contentColor = onAmber) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                            Icon(Icons.Default.WarningAmber, contentDescription = null)
+                            Text(stringResource(R.string.chat_unavailable), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        if (alphaEnabled) Text(stringResource(R.string.chat_warning_short), style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = onOpenPacks, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.download_region_pack))
+                        }
+                        Text(stringResource(R.string.packs_description), style = MaterialTheme.typography.bodySmall)
+                        if (BuildConfig.DEBUG && !alphaEnabled) TextButton(onClick = { showConsent = true },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            colors = ButtonDefaults.textButtonColors(contentColor = onAmber)) {
+                            Text(stringResource(R.string.alpha_chat_enable))
+                        }
+                    }
+                }
+            }
             if (turns.isEmpty()) item(key = "empty") {
                 Column(Modifier.fillMaxWidth().heightIn(min = 360.dp).padding(vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -181,6 +206,11 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
                     Spacer(Modifier.height(24.dp))
                     Text(stringResource(R.string.home_driver_note), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    listOf(R.string.example_kasol, R.string.example_hospital, R.string.example_driving).forEach { example ->
+                        val prompt = stringResource(example)
+                        AssistChip(onClick = { question = prompt }, label = { Text(prompt) },
+                            modifier = Modifier.heightIn(min = 48.dp))
+                    }
                 }
             }
             items(turns, key = { it.id }) { turn ->
@@ -246,18 +276,19 @@ internal fun ChatScreen(onOpenSettings: () -> Unit = {}, model: ChatViewModel = 
                 verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(value = question, onValueChange = { question = it.take(2000) },
                     label = { Text(stringResource(R.string.chat_question)) },
+                    placeholder = { Text(stringResource(R.string.chat_placeholder)) },
                     modifier = Modifier.weight(1f), maxLines = 4, shape = MaterialTheme.shapes.large)
                 if (question.isBlank() && !generating) {
-                    IconButton(onClick = { voiceOpen = true }) {
+                    FilledIconButton(onClick = { voiceOpen = true }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.voice_title))
                     }
                 } else if (generating && !bypass) {
-                    IconButton(enabled = alphaResult.stage != AlphaStage.STOPPING,
+                    IconButton(modifier = Modifier.size(48.dp), enabled = alphaResult.stage != AlphaStage.STOPPING,
                         onClick = { connection.service?.cancel(alphaResult.id) }) {
                         Icon(Icons.Default.Stop, contentDescription = stringResource(R.string.alpha_chat_stop))
                     }
                 } else {
-                    IconButton(onClick = {
+                    IconButton(modifier = Modifier.size(48.dp), onClick = {
                         followLatest = true
                         val service = connection.service
                         if (bypass || !alphaEnabled) {
