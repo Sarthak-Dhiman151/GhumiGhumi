@@ -46,3 +46,20 @@ For reproducibility, keep the same inputs, narrative argument order, UTC build d
 ## Known gaps
 
 No real data import, Wikimedia attribution audit, area-boundary verification, 50-place human review, safety review, Android FTS5 compatibility test, map tile build or pack distribution has been done. The app does not yet consume these packs. There is no release acceptance from the synthetic tests.
+
+## Android search prototype (not connected to the app)
+
+`RegionPackReader` is an internal, read-only experiment for the pack schema above. It checks the requested area and `source_format`, accepts a bounded literal-only query, searches FTS5 with bound SQL parameters, and returns at most five untrusted place records or an unavailable/invalid-query result. Search results have **not** passed provenance, review, relevance, freshness, licensing or security checks and are not wired to Chat, Nearby or inference. This is not a pack installer, downloader, authenticated manifest, boundary check, complete schema validation, safety-note freshness gate, offline map or release acceptance. The production travel-generation gate remains closed.
+
+The Python host contract test uses a synthetic database and checks the Android SQL against the builder schema; it does not execute Kotlin or Android. JVM tests check query construction. The Android instrumented tests create a synthetic pack on the device, test read-only lookup and fail-closed behavior for missing FTS, incompatible areas, invalid coordinates and corrupt or missing files. Tests that need FTS5 are **skipped** if the device SQLite lacks FTS5; a skip is not evidence of support. No real-device result is recorded yet.
+
+With the documented Android build prerequisites and an attached device/emulator:
+
+```sh
+python3 tools/get_sherpa_runtime.py
+cd android
+./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebugAndroidTest
+./gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.ghumighumi.app.RegionPackReaderTest
+```
+
+Check the test report for skips, and repeat on each supported Android/device class. CI compiles the instrumented test APK but does not run connected-device tests. FTS5 availability is an open compatibility gate: if unavailable, select and test a compatible search engine/build before integrating any pack into user-facing behavior. A safe installer, authenticated metadata, atomic update/rollback, storage controls, provenance/attribution and independent content review are still required.
