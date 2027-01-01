@@ -38,6 +38,7 @@ android {
         applicationId = "org.ghumighumi.app"
         minSdk = 29
         targetSdk = 35
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 8
         versionName = "0.3.0-alpha07"
         buildConfigField("String", "MODEL_URL", quoted(modelUrl))
@@ -51,6 +52,8 @@ android {
 }
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
     implementation(project(":llm"))
     implementation(files("libs/sherpa-onnx.aar"))
     implementation("org.apache.commons:commons-compress:1.27.1")
