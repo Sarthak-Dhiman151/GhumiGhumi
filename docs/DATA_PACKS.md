@@ -63,3 +63,35 @@ cd android
 ```
 
 Check the test report for skips, and repeat on each supported Android/device class. CI compiles the instrumented test APK but does not run connected-device tests. FTS5 availability is an open compatibility gate: if unavailable, select and test a compatible search engine/build before integrating any pack into user-facing behavior. A safe installer, authenticated metadata, atomic update/rollback, storage controls, provenance/attribution and independent content review are still required.
+
+## Android pack staging prototype (internal only)
+
+`RegionPackInstaller` is a second, **not user-facing** prototype: it streams a caller-supplied candidate to a temporary file in an app-private directory, enforces a 100 MB prototype cap and exact supplied size/SHA-256, calls a required validation callback, rechecks bytes and atomically replaces a fixed area filename. Existing pack data is left untouched on ordinary validation, read or atomic-move failure; cancellation propagates and staged files are removed on normal exit. Installer operations are serialized within this process. No network download, region-pack UI, model inference or search path calls this class.
+
+The caller supplies the expected metadata and validator. **Neither a caller-supplied checksum nor a callback authenticates a pack or proves source provenance, review, safety, licence compliance or SQLite integrity.** There is no trusted catalogue, approved production validator or vetted data yet. `MAX_PACK_BYTES` is a temporary defensive limit, not an estimate of real pack sizes. No fallback copy occurs if atomic replacement is unsupported. Interrupted-process and power-loss recovery, disk-full behavior, cleanup of stages left by process death, directory durability and coordinating open SQLite readers with pack replacement remain unimplemented and must be designed and device-tested before integration.
+
+JVM tests use synthetic byte strings to cover length/hash mismatch, failed validation, validator mutation, IO/atomic-move failures and cancellation. Android instrumented tests use a synthetic SQLite database to exercise the device filesystem and callback; they do not establish content correctness. Run on a connected test device after the prerequisites above:
+
+```sh
+cd android
+./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebugAndroidTest
+./gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.ghumighumi.app.RegionPackInstallerDeviceTest
+```
+
+The device tests have not yet run; host static checks do not execute Kotlin or validate the Android filesystem.
+
+### Android structural validation prototype
+
+`RegionPackStructureValidator` can be passed as the staging installer's validation callback, but is **not wired to a production installer or UI**. Using read-only SQLite and a caller-supplied region, it checks `quick_check`, basic metadata and dates, nonempty places, coordinate ranges, nonempty JSON source arrays, at least 50 distinct referenced review records, the four required topics with review dates within six calendar months, and whether FTS5 can execute a query. It accepts a test clock for reproducible tests; production callers would use the device's UTC clock. Cancellation propagates.
+
+A `VALID` result is strictly a **partial structural result**. It does not authenticate metadata or files, check every source or licence, prove that any reviews occurred, establish truth/boundaries, verify FTS index integrity or relevance, or establish production safety. FTS support is checked by attempting a query; this does not prove all devices support FTS5. Freshness depends on a correct device clock. Continue using the host `verify_pack.py` and independent data, licence and safety reviews; no trust or publication gate has been satisfied. The release travel-generation gate remains off.
+
+Synthetic Android tests exercise invalid areas, coordinates, review counts, stale notes, missing FTS, invalid databases and installer failure preservation. Tests that require FTS5 skip where unavailable; a skip is not a pass. Kotlin date unit tests cover canonical dates and calendar-month boundaries. To run the validator tests on a connected device after setup:
+
+```sh
+cd android
+./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebugAndroidTest
+./gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.ghumighumi.app.RegionPackStructureValidatorTest
+```
+
+These tests have not yet been run on Android. Host tests only exercise extracted SQL with Python SQLite and structural assertions; they do not execute the Kotlin validator.
